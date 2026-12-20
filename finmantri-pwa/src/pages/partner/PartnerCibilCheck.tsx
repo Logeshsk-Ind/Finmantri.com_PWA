@@ -2,11 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { DesignNote } from '../../components/DesignNote';
 import { mockCheckCibil } from '../../api/customer';
+import { useI18n } from '../../i18n/I18nContext';
 import emptyCibil from '../../assets/partner/empty-cibil.svg';
 
 /** P13: CIBIL Check (Partner) (Figma 95:1636) */
 export function PartnerCibilCheck() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -50,12 +53,12 @@ export function PartnerCibilCheck() {
         <div className="screen-stack">
           <div className="screen-stack screen-stack--sm">
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="pc-name">Full name as per PAN</label>
+              <label className="field-label-tight" htmlFor="pc-name">{t('Full name as per PAN')}</label>
               <input id="pc-name" className="input input--rounded" placeholder="Ravi Kumar" value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
 
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="pc-mobile">Mobile</label>
+              <label className="field-label-tight" htmlFor="pc-mobile">{t('Mobile')}</label>
               <input
                 id="pc-mobile"
                 inputMode="numeric"
@@ -68,12 +71,12 @@ export function PartnerCibilCheck() {
             </div>
 
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="pc-email">Email</label>
+              <label className="field-label-tight" htmlFor="pc-email">{t('Email')}</label>
               <input id="pc-email" type="email" className="input input--rounded" placeholder="ravi.k@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
 
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="pc-pan">PAN number</label>
+              <label className="field-label-tight" htmlFor="pc-pan">{t('PAN number')}</label>
               <input
                 id="pc-pan"
                 maxLength={10}
@@ -85,26 +88,29 @@ export function PartnerCibilCheck() {
             </div>
 
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="pc-dob">Date of birth</label>
+              <label className="field-label-tight" htmlFor="pc-dob">{t('Date of birth')}</label>
               <input id="pc-dob" type="date" className="input input--rounded" value={dob} onChange={(e) => setDob(e.target.value)} />
             </div>
 
             <label className="consent-row">
               <input type="checkbox" className="checkbox-input" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              {/* Internal note: Legal review still required before launch (DECISIONS_LOG Q9). */}
-              <span>I agree that Finmantri and its partners can check my credit information for this request.</span>
+              <span>
+                {t('I agree that Finmantri and its partners can check my credit information for this request.')}
+                <br />
+                <DesignNote text="Legal review pending." kind="pending" />
+              </span>
             </label>
 
             <button type="submit" className="btn-primary" disabled={!isValid || submitting}>
-              Check CIBIL score
+              {t('Check CIBIL score')}
             </button>
           </div>
 
           <section className="terms-section">
-            <h2 className="section-title">Recent checks</h2>
+            <h2 className="section-title">{t('Recent checks')}</h2>
             <div className="empty-card">
               <img src={emptyCibil} alt="" className="icon-24" width={24} height={24} />
-              <p className="screen-subheading">No recent CIBIL checks yet.</p>
+              <p className="screen-subheading">{t('No recent CIBIL checks yet.')}</p>
             </div>
           </section>
         </div>

@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { getSavedRole } from '../../api/auth';
+import { DesignNote } from '../../components/DesignNote';
+import { useI18n } from '../../i18n/I18nContext';
 import docCheck from '../../assets/products/doc-check.svg';
 import docCheckGreen from '../../assets/products/doc-check-green.svg';
 import illustrationPending from '../../assets/products/illustration-pending.svg';
@@ -22,8 +25,56 @@ export type ProductDetailConfig = {
   sections: ProductSection[];
 };
 
+function resolveProductSlug(partnerCtaTo: string): string {
+  const query = partnerCtaTo.split('?')[1] ?? '';
+  return new URLSearchParams(query).get('product') ?? '';
+}
+
+function resolveCustomerCta(partnerCtaTo: string): string {
+  const product = resolveProductSlug(partnerCtaTo);
+  if (product === 'saving-accounts') return '/customer/saving-account';
+  if (product === 'term-life-insurance') return '/customer/insurance/term-life';
+  return product ? `/customer/loans/${product}` : '/customer/loans/personal-loan';
+}
+
+// TODO: Tamil headings are draft. Reviewer to confirm.
+const TRANSLATABLE_HEADINGS = new Set([
+  'Product details',
+  'How does it work?',
+  'Required documents',
+  'Terms and Conditions',
+  'Easy and Fast Process',
+  'Why choose instant loan?',
+  'Instant cash on the go',
+  'Privacy Commitment',
+  'Cookie policy',
+  'Simplifying Health Insurance for you and your family',
+  'Disclaimer',
+  'Why buy from Finmantri?',
+  'Why buying car insurance is important',
+  'Interpretation and Definitions',
+  'Protect your most valuable asset with mortgage protection insurance',
+  'Transforming for the future',
+  'The digital age of customer experience'
+]);
+
 /** Shared product detail layout for PD1–PD13. */
 export function ProductDetailPage({ config }: { config: ProductDetailConfig }) {
+  const { t } = useI18n();
+  const role = getSavedRole();
+  const product = resolveProductSlug(config.ctaTo);
+  // Partner applies on behalf of the customer, per the agreed rule (same form for Saving Account).
+  const resolvedTo =
+    product === 'demat-account'
+      ? '/customer/demat-account'
+      : product === 'visa-card'
+        ? '/customer/cards/visa'
+        : product === 'saving-accounts'
+          ? '/customer/saving-account'
+          : role === 'partner'
+            ? config.ctaTo
+            : resolveCustomerCta(config.ctaTo);
+
   return (
     <PhoneFrame>
       <TopBar title={config.title} />
@@ -38,7 +89,9 @@ export function ProductDetailPage({ config }: { config: ProductDetailConfig }) {
 
           {config.sections.map((section, idx) => (
             <section key={`${section.title}-${idx}`} className="surface-card" style={{ gap: 'var(--space-2)' }}>
-              <h2 className="section-title">{section.title}</h2>
+              <h2 className="section-title">
+                {TRANSLATABLE_HEADINGS.has(section.title) ? t(section.title) : section.title}
+              </h2>
 
               {section.kind === 'text' &&
                 section.items.map((item, i) => (
@@ -99,7 +152,8 @@ export function ProductDetailPage({ config }: { config: ProductDetailConfig }) {
       </div>
 
       <div className="screen-footer">
-        <Link to={config.ctaTo} className="btn-link-primary">{config.ctaLabel}</Link>
+        <Link to={resolvedTo} className="btn-link-primary">{t(config.ctaLabel)}</Link>
+        <DesignNote text="Button copy pending" kind="pending" />
         <div className="home-indicator" aria-hidden="true" />
       </div>
     </PhoneFrame>

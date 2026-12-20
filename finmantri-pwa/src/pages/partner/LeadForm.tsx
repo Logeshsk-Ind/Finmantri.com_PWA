@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { mockSubmitPartnerLead } from '../../api/partner';
+import { useI18n } from '../../i18n/I18nContext';
 
 type ProductLeadConfig = {
   title: string;
@@ -17,8 +18,8 @@ const PRODUCT_LEAD_CONFIG: Record<string, ProductLeadConfig> = {
   'business-loan': { title: 'Business Loan', leadTypes: [], showAmount: true },
   'education-loan': { title: 'Education Loan', leadTypes: [], showAmount: true },
   'gold-loan': { title: 'Gold Loan', leadTypes: [], showAmount: true },
-  'saving-accounts': { title: 'Saving Accounts', leadTypes: [], showAmount: true },
-  'visa-card': { title: 'Visa Card', leadTypes: [], showAmount: true },
+  'saving-accounts': { title: 'Saving Accounts', leadTypes: ['[OPTIONS PENDING]'], showAmount: true },
+  'visa-card': { title: 'Visa Card', leadTypes: ['[OPTIONS PENDING]'], showAmount: true },
   'demat-account': { title: 'Demat Account', leadTypes: [], showAmount: true },
   'health-insurance': {
     title: 'Health Insurance',
@@ -46,6 +47,7 @@ const PRODUCT_LEAD_CONFIG: Record<string, ProductLeadConfig> = {
 
 /** P3: Lead Form (Partner) (Figma 93:534) */
 export function LeadForm() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const productSlug = searchParams.get('product') ?? 'personal-loan';
@@ -74,15 +76,16 @@ export function LeadForm() {
     if (!isValid || submitting) return;
     setSubmitting(true);
     try {
-      await mockSubmitPartnerLead({
+      const res = await mockSubmitPartnerLead({
         leadType,
+        productTitle: config.title,
         amount: config.showAmount === false ? 0 : Number(amount),
         customerName: customerName.trim(),
         mobile,
         email: email.trim(),
         pincode
       });
-      navigate('/partner/dashboard');
+      navigate('/partner/dashboard', { state: { submittedRef: res.ref } });
     } finally {
       setSubmitting(false);
     }
@@ -94,7 +97,7 @@ export function LeadForm() {
       <form className="phone-body screen-surface" onSubmit={handleSubmit}>
         <div className="screen-stack screen-stack--sm">
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="p-lead-type">Lead type</label>
+            <label className="field-label-tight" htmlFor="p-lead-type">{t('Lead type')}</label>
             <select
               id="p-lead-type"
               className="input input--rounded"
@@ -114,7 +117,7 @@ export function LeadForm() {
 
           {config.showAmount !== false ? (
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="p-amount">Amount (₹)</label>
+              <label className="field-label-tight" htmlFor="p-amount">{t('Amount (₹)')}</label>
               <input
                 id="p-amount"
                 type="number"
@@ -128,7 +131,7 @@ export function LeadForm() {
           ) : null}
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="p-name">Customer full name</label>
+            <label className="field-label-tight" htmlFor="p-name">{t('Customer full name')}</label>
             <input
               id="p-name"
               className="input input--rounded"
@@ -139,7 +142,7 @@ export function LeadForm() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="p-mobile">Mobile</label>
+            <label className="field-label-tight" htmlFor="p-mobile">{t('Mobile')}</label>
             <input
               id="p-mobile"
               inputMode="numeric"
@@ -152,7 +155,7 @@ export function LeadForm() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="p-email">Email</label>
+            <label className="field-label-tight" htmlFor="p-email">{t('Email')}</label>
             <input
               id="p-email"
               type="email"
@@ -164,7 +167,7 @@ export function LeadForm() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="p-pincode">Pincode</label>
+            <label className="field-label-tight" htmlFor="p-pincode">{t('Pincode')}</label>
             <input
               id="p-pincode"
               inputMode="numeric"
@@ -180,7 +183,7 @@ export function LeadForm() {
 
       <div className="screen-footer">
         <button type="button" className="btn-primary" disabled={!isValid || submitting} onClick={() => void handleSubmit()}>
-          Submit lead
+          {t('Submit lead')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

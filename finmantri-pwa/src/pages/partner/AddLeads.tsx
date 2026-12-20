@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { BottomNav, PARTNER_NAV } from '../../components/BottomNav';
+import { useI18n } from '../../i18n/I18nContext';
 import bannerShield from '../../assets/partner/banner-shield.svg';
 import insHealth from '../../assets/partner/ins-health.svg';
 import insVehicle from '../../assets/partner/ins-vehicle.svg';
@@ -38,6 +39,7 @@ const TILES_BY_TAB: Record<LeadCategoryTab, { to: string; label: string; icon: s
 
 /** P2: Add Leads (Figma 93:453) */
 export function AddLeads() {
+  const { t } = useI18n();
   const [searchParams] = useSearchParams();
   const paramTab = searchParams.get('tab');
   const initialTab: LeadCategoryTab = TABS.includes(paramTab as LeadCategoryTab)
@@ -51,7 +53,7 @@ export function AddLeads() {
       <TopBar title="Add Leads" />
       <div className="phone-body screen-surface">
         <div className="screen-stack">
-          <div className="pill-tabs-scroll" role="tablist" aria-label="Lead categories">
+          <div className="pill-tabs-scroll" role="tablist" aria-label={t('Lead categories')}>
             {TABS.map((tab) => (
               <button
                 key={tab}
@@ -61,7 +63,7 @@ export function AddLeads() {
                 className={`pill-tab${activeTab === tab ? ' pill-tab--active' : ''}`}
                 onClick={() => setActiveTab(tab)}
               >
-                {tab}
+                {t(tab)}
               </button>
             ))}
           </div>
@@ -76,7 +78,7 @@ export function AddLeads() {
               {tiles.map((tile) => (
                 <Link key={tile.label} to={tile.to} className="lead-tile">
                   <img src={tile.icon} alt="" className="icon-22" width={22} height={22} />
-                  <span>{tile.label}</span>
+                  <span>{t(tile.label)}</span>
                 </Link>
               ))}
             </div>

@@ -4,12 +4,15 @@ import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { mockUploadKyc } from '../../api/partner';
 import { UPLOAD_ACCEPT_ATTR, validateUploadFile } from '../../utils/profileValidation';
+import { useI18n } from '../../i18n/I18nContext';
 import uploadDocPlaceholder from '../../assets/partner/upload-doc-placeholder.svg';
 import uploadBadge from '../../assets/partner/upload-badge.svg';
 
 /** P21: KYC Details Upload (Figma 97:2) */
 export function KycUpload() {
+  const { t } = useI18n();
   const navigate = useNavigate();
+  // Real upload needs a secure design. Do not persist. Selected files stay in memory only.
   const [aadhaarFront, setAadhaarFront] = useState<File | null>(null);
   const [aadhaarBack, setAadhaarBack] = useState<File | null>(null);
   const [panCard, setPanCard] = useState<File | null>(null);
@@ -71,10 +74,10 @@ export function KycUpload() {
               />
               <div className="upload-card__text">
                 <p className="upload-card__title">
-                  Aadhaar front<span className="required-star">*</span>
+                  {t('Aadhaar front')}<span className="required-star">*</span>
                 </p>
                 <p className={`upload-card__sub${aadhaarFront ? ' upload-card__sub--ok' : ''}`}>
-                  {aadhaarFront ? aadhaarFront.name : 'Tap to upload image'}
+                  {aadhaarFront ? aadhaarFront.name : t('Tap to upload image')}
                 </p>
               </div>
               <div className="upload-thumb" aria-hidden="true">
@@ -84,7 +87,7 @@ export function KycUpload() {
                 </span>
               </div>
             </label>
-            {frontErr ? <p className="field-error" role="alert">{frontErr}</p> : null}
+            {frontErr ? <p className="field-error" role="alert">{t(frontErr)}</p> : null}
           </div>
 
           <div className="field-group">
@@ -99,10 +102,10 @@ export function KycUpload() {
               />
               <div className="upload-card__text">
                 <p className="upload-card__title">
-                  Aadhaar back<span className="required-star">*</span>
+                  {t('Aadhaar back')}<span className="required-star">*</span>
                 </p>
                 <p className={`upload-card__sub${aadhaarBack ? ' upload-card__sub--ok' : ''}`}>
-                  {aadhaarBack ? aadhaarBack.name : 'Tap to upload image'}
+                  {aadhaarBack ? aadhaarBack.name : t('Tap to upload image')}
                 </p>
               </div>
               <div className="upload-thumb" aria-hidden="true">
@@ -127,10 +130,10 @@ export function KycUpload() {
               />
               <div className="upload-card__text">
                 <p className="upload-card__title">
-                  PAN card<span className="required-star">*</span>
+                  {t('PAN card')}<span className="required-star">*</span>
                 </p>
                 <p className={`upload-card__sub${panCard ? ' upload-card__sub--ok' : ''}`}>
-                  {panCard ? panCard.name : 'Tap to upload image'}
+                  {panCard ? panCard.name : t('Tap to upload image')}
                 </p>
               </div>
               <div className="upload-thumb" aria-hidden="true">
@@ -147,7 +150,7 @@ export function KycUpload() {
 
       <div className="screen-footer">
         <button type="button" className="btn-primary" disabled={!isValid || submitting} onClick={() => void handleSubmit()}>
-          Submit
+          {t('Submit')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

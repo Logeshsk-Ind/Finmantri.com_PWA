@@ -1,9 +1,11 @@
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { useI18n } from '../../i18n/I18nContext';
 import notifEmpty from '../../assets/partner/notif-empty.svg';
 
 /** P19: Notifications (Figma 95:1961) */
 export function Notifications() {
+  const { t } = useI18n();
   return (
     <PhoneFrame>
       <TopBar title="Notifications" />
@@ -13,9 +15,9 @@ export function Notifications() {
             <img src={notifEmpty} alt="" className="icon-32" width={32} height={32} />
           </div>
           <div className="center-stack" style={{ gap: 'var(--space-1)' }}>
-            <h2 className="section-title">No notifications yet</h2>
+            <h2 className="section-title">{t('No notifications yet')}</h2>
             <p className="choice-card__desc">
-              Updates on your leads, payouts, and webinars will appear here.
+              {t('Updates on your leads, payouts, and webinars will appear here.')}
             </p>
           </div>
         </div>

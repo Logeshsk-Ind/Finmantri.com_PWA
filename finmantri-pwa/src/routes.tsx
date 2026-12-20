@@ -20,7 +20,14 @@ import { CibilCheck } from './pages/customer/CibilCheck';
 import { CustomerDashboard } from './pages/customer/CustomerDashboard';
 import { RequestDetail } from './pages/customer/RequestDetail';
 import { CustomerProfile } from './pages/customer/CustomerProfile';
+import { CustomerBasicProfile } from './pages/customer/CustomerBasicProfile';
+import { CustomerAddress } from './pages/customer/CustomerAddress';
+import { CustomerChangePassword } from './pages/customer/CustomerChangePassword';
+import { CustomerHelp } from './pages/customer/CustomerHelp';
+import { CustomerWallet } from './pages/customer/CustomerWallet';
+import { SavingAccountApplication } from './pages/customer/SavingAccountApplication';
 import { ProductDetailPage, PRODUCT_CONFIGS } from './pages/products/ProductDetailPage';
+import { DematApplicationPending } from './pages/products/DematApplicationPending';
 import { PartnerHome } from './pages/partner/PartnerHome';
 import { AddLeads } from './pages/partner/AddLeads';
 import { LeadForm } from './pages/partner/LeadForm';
@@ -36,6 +43,7 @@ import { Wallet } from './pages/partner/Wallet';
 import { PartnerCibilCheck } from './pages/partner/PartnerCibilCheck';
 import { PartnerProfile } from './pages/partner/PartnerProfile';
 import { BasicProfileInfo } from './pages/partner/BasicProfileInfo';
+import { UpdateStoreDetails } from './pages/partner/UpdateStoreDetails';
 import { CommunicationAddress } from './pages/partner/CommunicationAddress';
 import { KycUpload } from './pages/partner/KycUpload';
 import { BankDetails } from './pages/partner/BankDetails';
@@ -71,6 +79,8 @@ export const ROUTES: AppRoute[] = [
 
   // Customer
   { path: '/customer/home', figmaId: '92:158', title: 'Home', element: <CustomerHome /> },
+  // No Figma screen for customer Add Leads. Confirm with owner.
+  { path: '/customer/add-lead', figmaId: 'NOT IN FIGMA (confirm with owner)', title: 'Add Leads', element: <LoansList /> },
   { path: '/customer/calculators', figmaId: '96:2', title: 'Financial calculators', element: <Calculators /> },
   { path: '/customer/calculators/:slug', figmaId: '96:184', title: 'Calculator input', element: <CalculatorInput /> },
   { path: '/customer/calculators/:slug/result', figmaId: '96:238', title: 'Calculator result', element: <CalculatorResult /> },
@@ -84,6 +94,14 @@ export const ROUTES: AppRoute[] = [
   { path: '/customer/dashboard', figmaId: '98:821', title: 'My dashboard', element: <CustomerDashboard /> },
   { path: '/customer/requests/:id', figmaId: '98:1029', title: 'Request detail', element: <RequestDetail /> },
   { path: '/customer/profile', figmaId: '93:324', title: 'My profile', element: <CustomerProfile /> },
+  { path: '/customer/profile/basic', figmaId: 'NOT IN FIGMA', title: 'Basic profile information', element: <CustomerBasicProfile /> },
+  { path: '/customer/profile/address', figmaId: 'NOT IN FIGMA', title: 'Communication address', element: <CustomerAddress /> },
+  { path: '/customer/profile/change-password', figmaId: 'NOT IN FIGMA', title: 'Change password', element: <CustomerChangePassword /> },
+  { path: '/customer/help', figmaId: 'NOT IN FIGMA', title: 'Help and support', element: <CustomerHelp /> },
+  { path: '/customer/wallet', figmaId: 'NOT IN FIGMA', title: 'My wallet', element: <CustomerWallet /> },
+  { path: '/customer/saving-account', figmaId: 'NOT IN FIGMA', title: 'Saving Account application', element: <SavingAccountApplication product="saving" /> },
+  { path: '/customer/demat-account', figmaId: 'NOT IN FIGMA', title: 'Demat account application', element: <SavingAccountApplication product="demat" /> },
+  { path: '/customer/cards/visa', figmaId: 'NOT IN FIGMA', title: 'Visa card application', element: <SavingAccountApplication product="visa" /> },
 
   // Product detail pages (shared by customer and partner)
   { path: '/products/personal-loan', figmaId: '92:557', title: 'Personal Loan', element: <ProductDetailPage config={PRODUCT_CONFIGS['personal-loan']} /> },
@@ -95,6 +113,7 @@ export const ROUTES: AppRoute[] = [
   { path: '/products/saving-accounts', figmaId: '93:592', title: 'Saving Accounts', element: <ProductDetailPage config={PRODUCT_CONFIGS['saving-accounts']} /> },
   { path: '/products/visa-card', figmaId: '93:623', title: 'Visa Card', element: <ProductDetailPage config={PRODUCT_CONFIGS['visa-card']} /> },
   { path: '/products/demat-account', figmaId: '93:654', title: 'Demat Account', element: <ProductDetailPage config={PRODUCT_CONFIGS['demat-account']} /> },
+  { path: '/demat-application', figmaId: 'NOT IN FIGMA', title: 'Demat application', element: <DematApplicationPending /> },
   { path: '/products/health-insurance', figmaId: '93:680', title: 'Health Insurance', element: <ProductDetailPage config={PRODUCT_CONFIGS['health-insurance']} /> },
   { path: '/products/vehicle-insurance', figmaId: '93:737', title: 'Vehicle Insurance', element: <ProductDetailPage config={PRODUCT_CONFIGS['vehicle-insurance']} /> },
   { path: '/products/home-insurance', figmaId: '93:792', title: 'Home Insurance', element: <ProductDetailPage config={PRODUCT_CONFIGS['home-insurance']} /> },
@@ -116,6 +135,7 @@ export const ROUTES: AppRoute[] = [
   { path: '/partner/cibil', figmaId: '95:1636', title: 'CIBIL check', element: <PartnerCibilCheck /> },
   { path: '/partner/profile', figmaId: '95:1703', title: 'My profile', element: <PartnerProfile /> },
   { path: '/partner/profile/basic', figmaId: '95:1346', title: 'Basic profile information', element: <BasicProfileInfo /> },
+  { path: '/partner/profile/store', figmaId: 'NOT IN FIGMA', title: 'Update store details', element: <UpdateStoreDetails /> },
   { path: '/partner/profile/address', figmaId: '95:1412', title: 'Communication address', element: <CommunicationAddress /> },
   { path: '/partner/profile/kyc', figmaId: '97:2', title: 'KYC details upload', element: <KycUpload /> },
   { path: '/partner/profile/bank', figmaId: '97:54', title: 'Bank details', element: <BankDetails /> },

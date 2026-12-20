@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { getSavedRole, mockSendOtp } from '../../api/auth';
+import { useI18n } from '../../i18n/I18nContext';
 
 /** A3: Enter Mobile Number (Figma 92:2) */
 export function EnterMobile() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [mobile, setMobile] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,12 +32,12 @@ export function EnterMobile() {
       <form className="phone-body screen-surface" onSubmit={handleSubmit}>
         <div className="screen-stack screen-stack--lg">
           <div className="screen-stack screen-stack--xs">
-            <h1 className="screen-heading">Enter your mobile number</h1>
-            <p className="screen-subheading">We will send a 4-digit verification code via SMS.</p>
+            <h1 className="screen-heading">{t('Enter your mobile number')}</h1>
+            <p className="screen-subheading">{t('We will send a 4-digit verification code via SMS.')}</p>
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="mobile-number">Mobile number</label>
+            <label className="field-label-tight" htmlFor="mobile-number">{t('Mobile number')}</label>
             <div className="mobile-row">
               <span className="mobile-prefix">+91</span>
               <input
@@ -44,7 +46,7 @@ export function EnterMobile() {
                 inputMode="numeric"
                 autoComplete="tel-national"
                 maxLength={10}
-                placeholder="98xxxx xxxx"
+                placeholder={t('98xxxx xxxx')}
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
               />
@@ -60,7 +62,7 @@ export function EnterMobile() {
           disabled={!isValid || submitting}
           onClick={() => void handleSubmit()}
         >
-          Send OTP
+          {t('Send OTP')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

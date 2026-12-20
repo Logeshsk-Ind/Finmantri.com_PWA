@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { mockSubmitTermLifeRequest } from '../../api/customer';
+import { useI18n } from '../../i18n/I18nContext';
 
 /** C9: Insurance Request (Term Life) (Figma 93:267) */
 export function TermLifeRequest() {
   const navigate = useNavigate();
-  const [leadType, setLeadType] = useState('Term Life — Individual');
+  const { t } = useI18n();
+  const [leadType, setLeadType] = useState('[OPTIONS PENDING]');
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
@@ -27,7 +29,7 @@ export function TermLifeRequest() {
     if (!isValid || submitting) return;
     setSubmitting(true);
     try {
-      await mockSubmitTermLifeRequest({
+      const res = await mockSubmitTermLifeRequest({
         leadType,
         fullName: fullName.trim(),
         mobile,
@@ -35,7 +37,7 @@ export function TermLifeRequest() {
         pincode,
         consentAccepted: consent
       });
-      navigate('/customer/dashboard');
+      navigate('/customer/dashboard', { state: { submittedRef: res.ref } });
     } finally {
       setSubmitting(false);
     }
@@ -46,22 +48,22 @@ export function TermLifeRequest() {
       <TopBar title="INSURANCE" />
       <form className="phone-body screen-surface" onSubmit={handleSubmit}>
         <div className="screen-stack screen-stack--sm">
-          <h2 className="screen-heading screen-heading--md">Enter insurance details</h2>
+          <h2 className="screen-heading screen-heading--md">{t('Enter insurance details')}</h2>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="ins-lead-type">Lead type</label>
+            <label className="field-label-tight" htmlFor="ins-lead-type">{t('Lead type')}</label>
             <select
               id="ins-lead-type"
               className="input input--rounded"
               value={leadType}
               onChange={(e) => setLeadType(e.target.value)}
             >
-              <option value="Term Life — Individual">Term Life — Individual</option>
+              <option value="[OPTIONS PENDING]">[OPTIONS PENDING]</option>
             </select>
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="ins-name">Full name</label>
+            <label className="field-label-tight" htmlFor="ins-name">{t('Full name')}</label>
             <input
               id="ins-name"
               className="input input--rounded"
@@ -72,7 +74,7 @@ export function TermLifeRequest() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="ins-mobile">Mobile</label>
+            <label className="field-label-tight" htmlFor="ins-mobile">{t('Mobile')}</label>
             <input
               id="ins-mobile"
               inputMode="numeric"
@@ -85,7 +87,7 @@ export function TermLifeRequest() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="ins-email">Email</label>
+            <label className="field-label-tight" htmlFor="ins-email">{t('Email')}</label>
             <input
               id="ins-email"
               type="email"
@@ -97,7 +99,7 @@ export function TermLifeRequest() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="ins-pincode">Pincode</label>
+            <label className="field-label-tight" htmlFor="ins-pincode">{t('Pincode')}</label>
             <input
               id="ins-pincode"
               inputMode="numeric"
@@ -117,7 +119,7 @@ export function TermLifeRequest() {
               onChange={(e) => setConsent(e.target.checked)}
             />
             {/* Internal note: Legal review still required before launch (DECISIONS_LOG Q9). */}
-            <span>I agree that Finmantri and its partners can check my credit information for this request.</span>
+            <span>{t('I agree that Finmantri and its partners can check my credit information for this request.')}</span>
           </label>
         </div>
       </form>
@@ -129,7 +131,7 @@ export function TermLifeRequest() {
           disabled={!isValid || submitting}
           onClick={() => void handleSubmit()}
         >
-          Submit request
+          {t('Submit request')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

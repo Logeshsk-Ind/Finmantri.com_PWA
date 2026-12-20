@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { mockSubmitPartnerEnquiry } from '../../api/partner';
+import { useI18n } from '../../i18n/I18nContext';
 import finmantriLogo from '../../assets/auth/finmantri-logo.png';
 import webAvatar from '../../assets/partner/web-avatar.svg';
 import webPhone from '../../assets/partner/web-phone.svg';
@@ -12,6 +13,7 @@ import webPartner from '../../assets/partner/web-partner.png';
 
 /** P27: Partner Personal Website (Figma 95:1467) — public page opened via /p/:code (Q5) */
 export function PartnerPersonalWebsite() {
+  const { t } = useI18n();
   const { code = 'FIN000001' } = useParams();
   const [fullName, setFullName] = useState('');
   const [contactNumber, setContactNumber] = useState('');
@@ -63,13 +65,13 @@ export function PartnerPersonalWebsite() {
           <div className="microsite-logo-bar">
             <img src={finmantriLogo} alt="Finmantri" className="microsite-logo-img" />
           </div>
-          <div className="microsite-sub-banner">Financial Products For You</div>
+          <div className="microsite-sub-banner">{t('Financial Products For You')}</div>
         </header>
 
         <section className="microsite-hero">
           <div className="center-stack" style={{ gap: 'var(--space-1)' }}>
-            <h1 className="microsite-hero__title">Need help with Loan?</h1>
-            <p className="microsite-hero__sub">You are at the right place</p>
+            <h1 className="microsite-hero__title">{t('Need help with Loan?')}</h1>
+            <p className="microsite-hero__sub">{t('You are at the right place')}</p>
           </div>
 
           <article className="microsite-partner-card">
@@ -99,47 +101,47 @@ export function PartnerPersonalWebsite() {
             </div>
           </article>
 
-          <p className="microsite-hero__sub">Just fill the form and we will give you a callback.</p>
+          <p className="microsite-hero__sub">{t('Just fill the form and we will give you a callback.')}</p>
 
           <div className="surface-card" style={{ width: '100%' }}>
-            <h2 className="section-title">Get a call back from me</h2>
+            <h2 className="section-title">{t('Get a call back from me')}</h2>
             <form className="screen-stack screen-stack--sm" style={{ padding: 0 }} onSubmit={handleSubmit}>
               <input
                 className="input input--rounded"
-                aria-label="Full name"
-                placeholder="Full name"
+                aria-label={t('Full name')}
+                placeholder={t('Full name')}
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
               />
               <input
                 className="input input--rounded"
-                aria-label="Contact number"
+                aria-label={t('Contact number')}
                 inputMode="numeric"
                 maxLength={10}
-                placeholder="Contact number"
+                placeholder={t('Contact number')}
                 value={contactNumber}
                 onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
               />
               <input
                 type="email"
                 className="input input--rounded"
-                aria-label="Email address"
-                placeholder="Email address"
+                aria-label={t('Email address')}
+                placeholder={t('Email address')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
               <input
                 className="input input--rounded"
-                aria-label="Search Pincode"
+                aria-label={t('Search Pincode')}
                 inputMode="numeric"
                 maxLength={6}
-                placeholder="Search Pincode"
+                placeholder={t('Search Pincode')}
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               />
               <select
                 className="input input--rounded"
-                aria-label="Select the Category"
+                aria-label={t('Select the Category')}
                 value={category}
                 disabled
                 onChange={(e) => setCategory(e.target.value)}
@@ -148,7 +150,7 @@ export function PartnerPersonalWebsite() {
               </select>
               <select
                 className="input input--rounded"
-                aria-label="Select the Product Type"
+                aria-label={t('Select the Product Type')}
                 value={productType}
                 disabled
                 onChange={(e) => setProductType(e.target.value)}
@@ -157,7 +159,7 @@ export function PartnerPersonalWebsite() {
               </select>
               <select
                 className="input input--rounded"
-                aria-label="Select the Sub Product Type"
+                aria-label={t('Select the Sub Product Type')}
                 value={subProductType}
                 disabled
                 onChange={(e) => setSubProductType(e.target.value)}
@@ -168,19 +170,19 @@ export function PartnerPersonalWebsite() {
                 type="number"
                 inputMode="decimal"
                 className="input input--rounded"
-                aria-label="Loan amount"
-                placeholder="Loan amount"
+                aria-label={t('Loan amount')}
+                placeholder={t('Loan amount')}
                 value={loanAmount}
                 onChange={(e) => setLoanAmount(e.target.value)}
               />
               <div>
                 <button type="submit" className="btn-microsite-apply" disabled={!isValid || submitting}>
-                  Apply
+                  {t('Apply')}
                 </button>
               </div>
               {submitted && (
                 <p className="upload-card__sub upload-card__sub--ok">
-                  Callback request submitted for partner {code}.
+                  {t('Callback request submitted for partner')} {code}.
                 </p>
               )}
             </form>
@@ -188,7 +190,7 @@ export function PartnerPersonalWebsite() {
         </section>
 
         <section className="microsite-section">
-          <h2 className="microsite-section__heading">Your Financial Advisor</h2>
+          <h2 className="microsite-section__heading">{t('Your Financial Advisor')}</h2>
           <p className="microsite-section__copy">
             I have been working in the financial industry for over 5 years and have helped many people like you to get loans and insurance.
           </p>
@@ -212,7 +214,7 @@ export function PartnerPersonalWebsite() {
               />
             </div>
           </div>
-          <h2 className="microsite-section__heading">Why Choose a Finmantri Certified Partner?</h2>
+          <h2 className="microsite-section__heading">{t('Why Choose a Finmantri Certified Partner?')}</h2>
           <p className="microsite-section__copy">
             Work with experts who understand your needs and value your time. Get the best financial product, stay updated about the status of your product, and get it delivered to you in the shortest possible period.
           </p>
@@ -224,9 +226,9 @@ export function PartnerPersonalWebsite() {
         <footer className="microsite-footer">
           <p style={{ margin: 0 }}>© 2026 Finmantri. All rights reserved.</p>
           <div className="microsite-footer__links">
-            <Link to="/terms">Terms of service</Link>
+            <Link to="/terms">{t('Terms of service')}</Link>
             <span aria-hidden="true">•</span>
-            <Link to="/terms">Privacy policy</Link>
+            <Link to="/terms">{t('Privacy policy')}</Link>
           </div>
         </footer>
       </div>

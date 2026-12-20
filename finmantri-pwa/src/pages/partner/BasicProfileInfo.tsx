@@ -4,6 +4,7 @@ import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { getSavedMobile } from '../../api/auth';
 import { mockSaveBasicProfile } from '../../api/partner';
+import { useI18n } from '../../i18n/I18nContext';
 import {
   OCCUPATION_OPTIONS,
   validateAlternateMobile,
@@ -17,6 +18,7 @@ import secUser from '../../assets/partner/sec-user.svg';
 
 /** P25: Basic Profile Information (Figma 95:1346) */
 export function BasicProfileInfo() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('Ravi Kumar');
   const [email, setEmail] = useState('ravi.k@finmantri.com');
@@ -67,18 +69,18 @@ export function BasicProfileInfo() {
       <form className="phone-body screen-surface" onSubmit={handleSubmit} noValidate>
         <div className="screen-stack">
           <p className="proposal-note">
-            Details you enter are checked by your Relationship Manager before they are marked verified.
+            {t('Details you enter are checked by your Relationship Manager before they are marked verified.')}
           </p>
 
           <section className="surface-card">
             <div className="settings-row__left">
               <img src={secUser} alt="" className="icon-20" width={20} height={20} />
-              <h2 className="section-title">Basic profile information</h2>
+              <h2 className="section-title">{t('Basic profile information')}</h2>
             </div>
 
             <div className="field-group">
               <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-name">
-                Full name <span className="required-star">*</span>
+                {t('Full name')} <span className="required-star">*</span>
               </label>
               <input
                 id="bp-name"
@@ -88,13 +90,13 @@ export function BasicProfileInfo() {
                 onBlur={() => markTouched('fullName')}
               />
               {touched.fullName && errors.fullName ? (
-                <p className="field-error" role="alert">{errors.fullName}</p>
+                <p className="field-error" role="alert">{t(errors.fullName)}</p>
               ) : null}
             </div>
 
             <div className="field-group">
               <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-email">
-                Email <span className="required-star">*</span>
+                {t('Email')} <span className="required-star">*</span>
               </label>
               <input
                 id="bp-email"
@@ -105,14 +107,14 @@ export function BasicProfileInfo() {
                 onBlur={() => markTouched('email')}
               />
               {touched.email && errors.email ? (
-                <p className="field-error" role="alert">{errors.email}</p>
+                <p className="field-error" role="alert">{t(errors.email)}</p>
               ) : null}
             </div>
 
             <div className="two-col-row">
               <div className="field-group">
                 <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-mob">
-                  Mobile number <span className="required-star">*</span>
+                  {t('Mobile number')} <span className="required-star">*</span>
                 </label>
                 <input
                   id="bp-mob"
@@ -125,12 +127,12 @@ export function BasicProfileInfo() {
                   onBlur={() => markTouched('mobile')}
                 />
                 {touched.mobile && errors.mobile ? (
-                  <p className="field-error" role="alert">{errors.mobile}</p>
+                  <p className="field-error" role="alert">{t(errors.mobile)}</p>
                 ) : null}
               </div>
               <div className="field-group">
                 <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-alt">
-                  Alternate mobile
+                  {t('Alternate mobile')}
                 </label>
                 <input
                   id="bp-alt"
@@ -143,7 +145,7 @@ export function BasicProfileInfo() {
                   onBlur={() => markTouched('alternateMobile')}
                 />
                 {touched.alternateMobile && errors.alternateMobile ? (
-                  <p className="field-error" role="alert">{errors.alternateMobile}</p>
+                  <p className="field-error" role="alert">{t(errors.alternateMobile)}</p>
                 ) : null}
               </div>
             </div>
@@ -151,7 +153,7 @@ export function BasicProfileInfo() {
             <div className="two-col-row">
               <div className="field-group">
                 <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-occ">
-                  Occupation <span className="required-star">*</span>
+                  {t('Occupation')} <span className="required-star">*</span>
                 </label>
                 <select
                   id="bp-occ"
@@ -160,18 +162,18 @@ export function BasicProfileInfo() {
                   onChange={(e) => setOccupation(e.target.value)}
                   onBlur={() => markTouched('occupation')}
                 >
-                  <option value="">Select occupation</option>
+                  <option value="">{t('Select occupation')}</option>
                   {OCCUPATION_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>{opt}</option>
                   ))}
                 </select>
                 {touched.occupation && errors.occupation ? (
-                  <p className="field-error" role="alert">{errors.occupation}</p>
+                  <p className="field-error" role="alert">{t(errors.occupation)}</p>
                 ) : null}
               </div>
               <div className="field-group">
                 <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-exp">
-                  Experience (yrs) <span className="required-star">*</span>
+                  {t('Experience (yrs)')} <span className="required-star">*</span>
                 </label>
                 <input
                   id="bp-exp"
@@ -184,14 +186,14 @@ export function BasicProfileInfo() {
                   onBlur={() => markTouched('experienceYears')}
                 />
                 {touched.experienceYears && errors.experienceYears ? (
-                  <p className="field-error" role="alert">{errors.experienceYears}</p>
+                  <p className="field-error" role="alert">{t(errors.experienceYears)}</p>
                 ) : null}
               </div>
             </div>
           </section>
 
           <button type="submit" className="btn-primary" disabled={!isValid || submitting}>
-            Save changes
+            {t('Save changes')}
           </button>
         </div>
       </form>

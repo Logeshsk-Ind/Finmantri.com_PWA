@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { BottomNav, CUSTOMER_NAV } from '../../components/BottomNav';
 import { LanguageToggle } from '../../components/LanguageToggle';
@@ -12,7 +12,9 @@ type Tab = 'all' | 'loan' | 'insurance';
 
 // Status set choice B (DECISIONS_LOG Q3): In progress, Action required, Success / Paid, Rejected.
 function statusClass(status: RequestStatus): string {
-  if (status === 'In progress') return 'status-chip status-chip--progress';
+  if (status === 'In progress' || status === 'Submitted, pending verification') {
+    return 'status-chip status-chip--progress';
+  }
   if (status === 'Action required') return 'status-chip status-chip--action';
   if (status === 'Success / Paid') return 'status-chip status-chip--success';
   return 'status-chip status-chip--rejected';
@@ -22,11 +24,15 @@ function statusClass(status: RequestStatus): string {
 export function CustomerDashboard() {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>('all');
+  const locationState = useLocation().state as { submittedRef?: string } | null;
+  const submittedRef = locationState?.submittedRef;
 
   // Single data source for both counters and the request list.
   const allRequests = MOCK_CUSTOMER_REQUESTS;
   const totalCount = allRequests.length;
-  const inProgressCount = allRequests.filter((r) => r.status === 'In progress').length;
+  const inProgressCount = allRequests.filter(
+    (r) => r.status === 'In progress' || r.status === 'Submitted, pending verification'
+  ).length;
   const completedCount = allRequests.filter((r) => r.status === 'Success / Paid').length;
   const rejectedCount = allRequests.filter((r) => r.status === 'Rejected').length;
 
@@ -50,6 +56,12 @@ export function CustomerDashboard() {
 
       <div className="phone-body screen-surface">
         <div className="screen-stack">
+          {submittedRef ? (
+            <div className="profile-status-banner profile-status-banner--ok" role="status">
+              {t('Application submitted. Reference:')} {submittedRef}
+            </div>
+          ) : null}
+
           <section className="stat-grid">
             <div className="stat-card">
               <p className="stat-card__label">{t('Total requests')}</p>
@@ -101,10 +113,10 @@ export function CustomerDashboard() {
                 <Link key={req.id} to={`/customer/requests/${req.id}`} className="req-card">
                   <div className="req-card__top">
                     <div>
-                      <h3 className="choice-card__title">{req.title}</h3>
-                      <p className="cibil-card__subtitle">{req.leadSource}</p>
+                      <h3 className="choice-card__title">{t(req.title)}</h3>
+                      <p className="cibil-card__subtitle">{t(req.leadSource)}</p>
                     </div>
-                    <span className={statusClass(req.status)}>{req.status}</span>
+                    <span className={statusClass(req.status)}>{t(req.status)}</span>
                   </div>
                   <div className="req-card__bottom">
                     <span className="choice-card__title">{req.amount}</span>

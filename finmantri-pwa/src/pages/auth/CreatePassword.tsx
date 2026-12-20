@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
-import { mockCreatePassword } from '../../api/auth';
+import { getSavedRole, mockCreatePassword } from '../../api/auth';
+import { useI18n } from '../../i18n/I18nContext';
 import iconEyeOff from '../../assets/auth/icon-eye-off.svg';
 
 /** A6: Create Password (Figma 92:284) */
 export function CreatePassword() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -23,7 +25,7 @@ export function CreatePassword() {
     setSubmitting(true);
     try {
       await mockCreatePassword({ password });
-      navigate('/login');
+      navigate(getSavedRole() === 'partner' ? '/partner/home' : '/customer/home');
     } finally {
       setSubmitting(false);
     }
@@ -35,49 +37,49 @@ export function CreatePassword() {
       <form className="phone-body screen-surface" onSubmit={handleSubmit}>
         <div className="screen-stack">
           <div className="screen-stack screen-stack--xs">
-            <h1 className="screen-heading">Set your password</h1>
-            <p className="screen-subheading">Use this password for your future logins to Finmantri.</p>
+            <h1 className="screen-heading">{t('Set your password')}</h1>
+            <p className="screen-subheading">{t('Use this password for your future logins to Finmantri.')}</p>
           </div>
 
           <div className="screen-stack screen-stack--sm">
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="new-password">New password</label>
+              <label className="field-label-tight" htmlFor="new-password">{t('New password')}</label>
               <div className="password-wrap">
                 <input
                   id="new-password"
                   type={showPassword ? 'text' : 'password'}
                   className="input input--rounded input--with-icon"
-                  placeholder="Enter password"
+                  placeholder={t('Enter password')}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
                   type="button"
                   className="password-toggle"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('Hide password') : t('Show password')}
                   onClick={() => setShowPassword((v) => !v)}
                 >
                   <img src={iconEyeOff} alt="" className="icon-20" width={20} height={20} />
                 </button>
               </div>
-              <p className="field-helper">Use at least 8 characters with a mix of letters and numbers.</p>
+              <p className="field-helper">{t('Use at least 8 characters with a mix of letters and numbers.')}</p>
             </div>
 
             <div className="field-group">
-              <label className="field-label-tight" htmlFor="confirm-password">Confirm password</label>
+              <label className="field-label-tight" htmlFor="confirm-password">{t('Confirm password')}</label>
               <div className="password-wrap">
                 <input
                   id="confirm-password"
                   type={showConfirm ? 'text' : 'password'}
                   className="input input--rounded input--with-icon"
-                  placeholder="Re-enter password"
+                  placeholder={t('Re-enter password')}
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                 />
                 <button
                   type="button"
                   className="password-toggle"
-                  aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
+                  aria-label={showConfirm ? t('Hide confirm password') : t('Show confirm password')}
                   onClick={() => setShowConfirm((v) => !v)}
                 >
                   <img src={iconEyeOff} alt="" className="icon-20" width={20} height={20} />
@@ -95,7 +97,7 @@ export function CreatePassword() {
           disabled={!isValid || submitting}
           onClick={() => void handleSubmit()}
         >
-          Save password
+          {t('Save password')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

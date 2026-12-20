@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { BottomNav, CUSTOMER_NAV } from '../../components/BottomNav';
+import { useI18n } from '../../i18n/I18nContext';
 import iconPersonal from '../../assets/auth/icon-customer.svg';
 import iconCar from '../../assets/customer/loan-car.svg';
 import iconHome from '../../assets/customer/loan-home.svg';
@@ -20,6 +21,7 @@ const LOANS = [
 
 /** C5: Loans List (Figma 92:433) */
 export function LoansList() {
+  const { t } = useI18n();
   return (
     <PhoneFrame>
       <TopBar title="Loans" showBack={false} />
@@ -30,7 +32,7 @@ export function LoansList() {
               <span className="category-tile__icon">
                 <img src={loan.icon} alt="" className="icon-24" width={24} height={24} />
               </span>
-              <span className="category-tile__title">{loan.label}</span>
+              <span className="category-tile__title">{t(loan.label)}</span>
             </Link>
           ))}
         </div>

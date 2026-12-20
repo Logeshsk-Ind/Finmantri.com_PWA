@@ -6,24 +6,29 @@ type Props = {
   title: string;
   showBack?: boolean;
   right?: ReactNode;
+  /** 'menu' renders the curved blue gradient header; 'white' (default) renders a white bordered header. */
+  variant?: 'white' | 'menu';
 };
 
-/** Blue gradient top bar, back arrow, title. */
-export function TopBar({ title, showBack = true, right }: Props) {
+/** Top app bar matching Figma: curved blue gradient for menu/profile headers, white bordered header elsewhere. */
+export function TopBar({ title, showBack = true, right, variant = 'white' }: Props) {
   const navigate = useNavigate();
   const { t } = useI18n();
+  const headerClass = variant === 'menu' ? 'topbar topbar--menu' : 'topbar topbar--white';
+
   return (
-    <header className="header-gradient" style={{ padding: '12px 16px 16px', minHeight: 56, display: 'flex', alignItems: 'center', gap: 12 }}>
+    <header className={headerClass}>
       {showBack ? (
         <button
+          type="button"
+          className="topbar__back"
           aria-label={t('Back')}
           onClick={() => navigate(-1)}
-          style={{ background: 'none', border: 0, color: '#FFFFFF', fontSize: 22, cursor: 'pointer' }}
         >
           ←
         </button>
       ) : null}
-      <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0, flex: 1 }}>{title ? t(title) : ''}</h1>
+      <h1 className="topbar__title">{title ? t(title) : ''}</h1>
       {right}
     </header>
   );

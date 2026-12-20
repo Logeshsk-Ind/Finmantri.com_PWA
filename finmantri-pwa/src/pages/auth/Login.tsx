@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { LanguageToggle } from '../../components/LanguageToggle';
+import { DesignNote } from '../../components/DesignNote';
 import { mockLoginWithPassword } from '../../api/auth';
 import { useI18n } from '../../i18n/I18nContext';
 import finmantriLogo from '../../assets/auth/finmantri-logo.png';
@@ -26,7 +27,7 @@ export function Login() {
     setError('');
     setSubmitting(true);
     try {
-      // TODO: replace mockLoginWithPassword with Member 1's real auth API (POST /auth/login).
+      // TODO: Mock store. Member 1's auth API must check mobile and password on the server. Shape to be confirmed by the contract from Member 1.
       const res = await mockLoginWithPassword({ mobile, password });
       if (!res.ok) {
         setError(res.error);
@@ -108,6 +109,9 @@ export function Login() {
               <Link to="/forgot-password" className="text-link-btn">
                 {t('Forgot password?')}
               </Link>
+            </div>
+            <div>
+              <DesignNote text="Test account, remove before release." kind="pending" />
             </div>
           </div>
         </div>

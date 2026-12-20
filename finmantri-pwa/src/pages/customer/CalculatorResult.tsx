@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { DesignNote } from '../../components/DesignNote';
 import {
   CALCULATOR_DEFS,
   formatInr,
   getStoredCalcInputs
 } from '../../utils/calculators';
+import { useI18n } from '../../i18n/I18nContext';
 
 type CalcState = { values?: Record<string, number> } | null;
 
@@ -29,6 +31,7 @@ async function copyText(text: string): Promise<void> {
 /** C4: Calculator Result — renders each calculator's own Figma result layout. */
 export function CalculatorResult() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const { slug = 'emi' } = useParams();
   const def = CALCULATOR_DEFS[slug] ?? CALCULATOR_DEFS.emi;
   const state = useLocation().state as CalcState;
@@ -80,38 +83,38 @@ export function CalculatorResult() {
               <section className="kv-list">
                 {result.inputsSummary.map((row) => (
                   <div key={row.label} className="kv-row">
-                    <span className="kv-row__label">{row.label}</span>
+                    <span className="kv-row__label">{t(row.label)}</span>
                     <span className="kv-row__value">{row.value}</span>
                   </div>
                 ))}
               </section>
 
               <section className="result-banner">
-                <h2 className="result-banner__title">Results</h2>
+                <h2 className="result-banner__title">{t('Results')}</h2>
                 {result.pendingBadge ? (
                   <div className="center-stack">
-                    <span className="pending-pill">{result.pendingBadge}</span>
+                    <DesignNote text={result.pendingBadge} kind="pending" />
                   </div>
                 ) : null}
                 {result.resultRows.map((row) => (
                   <div key={row.label} className="result-banner__row">
-                    <span>{row.label}</span>
+                    <span>{t(row.label)}</span>
                     <strong>{row.value}</strong>
                   </div>
                 ))}
                 <div className="result-banner__total">
-                  <span className="result-banner__total-label">{result.highlightLabel}</span>
+                  <span className="result-banner__total-label">{t(result.highlightLabel)}</span>
                   <span className="result-banner__total-value">{result.highlightValue}</span>
                 </div>
               </section>
 
               {result.secondaryCard ? (
                 <section className="surface-card">
-                  <h2 className="section-title">{result.secondaryCard.title}</h2>
+                  <h2 className="section-title">{t(result.secondaryCard.title)}</h2>
                   <div className="kv-list">
                     {result.secondaryCard.rows.map((row) => (
                       <div key={row.label} className="kv-row">
-                        <span className="kv-row__label">{row.label}</span>
+                        <span className="kv-row__label">{t(row.label)}</span>
                         <span className="kv-row__value">{row.value}</span>
                       </div>
                     ))}
@@ -122,17 +125,17 @@ export function CalculatorResult() {
               {result.schedule && result.schedule.length > 0 ? (
                 <section className="surface-card">
                   <div className="cibil-card__header">
-                    <h2 className="section-title">Month-wise Schedule</h2>
-                    <span className="cibil-card__subtitle">Monthly breakdown</span>
+                    <h2 className="section-title">{t('Month-wise Schedule')}</h2>
+                    <span className="cibil-card__subtitle">{t('Monthly breakdown')}</span>
                   </div>
                   <div className="calc-table-wrap">
                     <table className="calc-table">
                       <thead>
                         <tr>
-                          <th>Month</th>
-                          <th>Principal</th>
-                          <th>Interest</th>
-                          <th>Balance</th>
+                          <th>{t('Month')}</th>
+                          <th>{t('Principal')}</th>
+                          <th>{t('Interest')}</th>
+                          <th>{t('Balance')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -156,20 +159,20 @@ export function CalculatorResult() {
                   className="text-link-btn"
                   onClick={() => navigate(`/customer/calculators/${def.slug}`)}
                 >
-                  Edit inputs
+                  {t('Edit inputs')}
                 </button>
-                <p className="proposal-note">Estimate only. Final terms are set by the lender.</p>
+                <p className="proposal-note">{t('Estimate only. Final terms are set by the lender.')}</p>
               </div>
             </>
           ) : (
             <div className="empty-card">
-              <p className="choice-card__desc">Enter valid inputs to see the result.</p>
+              <p className="choice-card__desc">{t('Enter valid inputs to see the result.')}</p>
               <button
                 type="button"
                 className="btn-primary"
                 onClick={() => navigate(`/customer/calculators/${def.slug}`)}
               >
-                Edit inputs
+                {t('Edit inputs')}
               </button>
             </div>
           )}
@@ -178,13 +181,13 @@ export function CalculatorResult() {
 
       {toast ? (
         <div className="calc-toast" role="status" aria-live="polite">
-          {toast}
+          {t(toast)}
         </div>
       ) : null}
 
       <div className="screen-footer">
         <button type="button" className="btn-primary" disabled={!result} onClick={() => void handleShare()}>
-          Share
+          {t('Share')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

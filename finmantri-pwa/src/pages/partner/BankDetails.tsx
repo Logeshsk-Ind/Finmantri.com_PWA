@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { mockVerifyBankDetails } from '../../api/partner';
+import { useI18n } from '../../i18n/I18nContext';
 import {
   UPLOAD_ACCEPT_ATTR,
   validateAccountHolderName,
@@ -16,6 +17,7 @@ import uploadBadge from '../../assets/partner/upload-badge.svg';
 
 /** P22: Bank Details (Figma 97:54) */
 export function BankDetails() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [accountHolderName, setAccountHolderName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -78,73 +80,73 @@ export function BankDetails() {
         <div className="screen-stack screen-stack--sm">
           <div className="field-group">
             <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bank-holder">
-              Account holder name <span className="required-star">*</span>
+              {t('Account holder name')} <span className="required-star">*</span>
             </label>
             <input
               id="bank-holder"
               className="input input--rounded"
-              placeholder="Name"
+              placeholder={t('Name')}
               value={accountHolderName}
               onChange={(e) => setAccountHolderName(e.target.value)}
               onBlur={() => markTouched('accountHolderName')}
             />
             {touched.accountHolderName && errors.accountHolderName ? (
-              <p className="field-error" role="alert">{errors.accountHolderName}</p>
+              <p className="field-error" role="alert">{t(errors.accountHolderName)}</p>
             ) : null}
           </div>
 
           <div className="field-group">
             <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bank-account">
-              Account number <span className="required-star">*</span>
+              {t('Account number')} <span className="required-star">*</span>
             </label>
             <input
               id="bank-account"
               inputMode="numeric"
               maxLength={18}
               className="input input--rounded"
-              placeholder="Enter Bank Account Number"
+              placeholder={t('Enter Bank Account Number')}
               value={accountNumber}
               onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 18))}
               onBlur={() => markTouched('accountNumber')}
             />
             {touched.accountNumber && errors.accountNumber ? (
-              <p className="field-error" role="alert">{errors.accountNumber}</p>
+              <p className="field-error" role="alert">{t(errors.accountNumber)}</p>
             ) : null}
           </div>
 
           <div className="field-group">
             <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bank-ifsc">
-              IFSC code <span className="required-star">*</span>
+              {t('IFSC code')} <span className="required-star">*</span>
             </label>
             <input
               id="bank-ifsc"
               maxLength={11}
               className="input input--rounded input--mono"
-              placeholder="IFSC CODE"
+              placeholder={t('IFSC CODE')}
               value={ifscCode}
               onChange={(e) => setIfscCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11))}
               onBlur={() => markTouched('ifscCode')}
             />
             {touched.ifscCode && errors.ifscCode ? (
-              <p className="field-error" role="alert">{errors.ifscCode}</p>
+              <p className="field-error" role="alert">{t(errors.ifscCode)}</p>
             ) : null}
           </div>
 
           <div className="field-group">
             <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bank-pan">
-              PAN number <span className="required-star">*</span>
+              {t('PAN number')} <span className="required-star">*</span>
             </label>
             <input
               id="bank-pan"
               maxLength={10}
               className="input input--rounded input--mono"
-              placeholder="PAN NUMBER"
+              placeholder={t('PAN NUMBER')}
               value={panNumber}
               onChange={(e) => setPanNumber(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
               onBlur={() => markTouched('panNumber')}
             />
             {touched.panNumber && errors.panNumber ? (
-              <p className="field-error" role="alert">{errors.panNumber}</p>
+              <p className="field-error" role="alert">{t(errors.panNumber)}</p>
             ) : null}
           </div>
 
@@ -160,10 +162,10 @@ export function BankDetails() {
               />
               <div className="upload-card__text">
                 <p className="upload-card__title upload-card__title--sm">
-                  Upload passbook or canceled cheque leaf<span className="required-star">*</span>
+                  {t('Upload passbook or canceled cheque leaf')}<span className="required-star">*</span>
                 </p>
                 <p className={`upload-card__sub${chequeLeaf ? ' upload-card__sub--ok' : ''}`}>
-                  {chequeLeaf ? chequeLeaf.name : 'Tap to upload image'}
+                  {chequeLeaf ? chequeLeaf.name : t('Tap to upload image')}
                 </p>
               </div>
               <div className="upload-thumb" aria-hidden="true">
@@ -173,11 +175,11 @@ export function BankDetails() {
                 </span>
               </div>
             </label>
-            {errors.chequeLeaf ? <p className="field-error" role="alert">{errors.chequeLeaf}</p> : null}
+            {errors.chequeLeaf ? <p className="field-error" role="alert">{t(errors.chequeLeaf)}</p> : null}
           </div>
 
           <button type="submit" className="btn-primary" disabled={!isValid || submitting}>
-            Verify
+            {t('Verify')}
           </button>
         </div>
       </form>

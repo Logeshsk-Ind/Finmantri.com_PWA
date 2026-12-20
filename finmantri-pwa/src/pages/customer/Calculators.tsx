@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { DesignNote } from '../../components/DesignNote';
 import { BottomNav, CUSTOMER_NAV } from '../../components/BottomNav';
+import { useI18n } from '../../i18n/I18nContext';
 import iconSearch from '../../assets/customer/icon-search.svg';
 import calcChevron from '../../assets/customer/calc-chevron.svg';
 import calcEmi from '../../assets/customer/calc-emi.svg';
@@ -43,6 +45,7 @@ const CALCULATORS: CalculatorItem[] = [
 
 /** C2: Financial Calculators (Figma 96:2) */
 export function Calculators() {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
@@ -62,8 +65,8 @@ export function Calculators() {
           <input
             type="search"
             className="search-input"
-            placeholder="Search calculators"
-            aria-label="Search calculators"
+            placeholder={t('Search calculators')}
+            aria-label={t('Search calculators')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -79,10 +82,10 @@ export function Calculators() {
               </span>
               <span className="list-card__body">
                 <span className="list-card__title-row">
-                  <span className="choice-card__title">{calc.title}</span>
-                  {calc.underReview ? <span className="chip-pending-inline">Under review</span> : null}
+                  <span className="choice-card__title">{t(calc.title)}</span>
+                  {calc.underReview ? <DesignNote text={t('Under review')} kind="pending" /> : null}
                 </span>
-                <span className="quick-tile__sub">{calc.subtitle}</span>
+                <span className="quick-tile__sub">{t(calc.subtitle)}</span>
               </span>
               <img src={calcChevron} alt="" className="icon-20" width={20} height={20} />
             </Link>

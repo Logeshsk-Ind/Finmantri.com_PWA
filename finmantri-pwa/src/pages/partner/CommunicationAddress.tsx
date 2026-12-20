@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { mockSaveAddress } from '../../api/partner';
+import { useI18n } from '../../i18n/I18nContext';
 import {
   STATE_DISTRICTS,
   STATE_OPTIONS,
@@ -15,6 +16,7 @@ import secAddress from '../../assets/partner/sec-address.svg';
 
 /** P26: Communication Address (Figma 95:1412) */
 export function CommunicationAddress() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [line1, setLine1] = useState('');
   const [area, setArea] = useState('');
@@ -65,54 +67,54 @@ export function CommunicationAddress() {
       <form className="phone-body screen-surface" onSubmit={handleSubmit} noValidate>
         <div className="screen-stack">
           <p className="proposal-note">
-            Details you enter are checked by your Relationship Manager before they are marked verified.
+            {t('Details you enter are checked by your Relationship Manager before they are marked verified.')}
           </p>
 
           <section className="surface-card">
             <div className="settings-row__left">
               <img src={secAddress} alt="" className="icon-20" width={20} height={20} />
-              <h2 className="section-title">Communication address</h2>
+              <h2 className="section-title">{t('Communication address')}</h2>
             </div>
 
             <div className="field-group">
               <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="ad-line1">
-                Address line 1 <span className="required-star">*</span>
+                {t('Address line 1')} <span className="required-star">*</span>
               </label>
               <input
                 id="ad-line1"
                 maxLength={100}
                 className="input input--rounded"
-                placeholder="Door no., street, building"
+                placeholder={t('Door no., street, building')}
                 value={line1}
                 onChange={(e) => setLine1(e.target.value)}
                 onBlur={() => markTouched('line1')}
               />
               {touched.line1 && errors.line1 ? (
-                <p className="field-error" role="alert">{errors.line1}</p>
+                <p className="field-error" role="alert">{t(errors.line1)}</p>
               ) : null}
             </div>
 
             <div className="field-group">
               <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="ad-area">
-                Area / Locality <span className="required-star">*</span>
+                {t('Area / Locality')} <span className="required-star">*</span>
               </label>
               <input
                 id="ad-area"
                 className="input input--rounded"
-                placeholder="Enter area or locality"
+                placeholder={t('Enter area or locality')}
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
                 onBlur={() => markTouched('area')}
               />
               {touched.area && errors.area ? (
-                <p className="field-error" role="alert">{errors.area}</p>
+                <p className="field-error" role="alert">{t(errors.area)}</p>
               ) : null}
             </div>
 
             <div className="two-col-row">
               <div className="field-group">
                 <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="ad-state">
-                  State <span className="required-star">*</span>
+                  {t('State')} <span className="required-star">*</span>
                 </label>
                 <select
                   id="ad-state"
@@ -124,18 +126,18 @@ export function CommunicationAddress() {
                   }}
                   onBlur={() => markTouched('state')}
                 >
-                  <option value="">Select state</option>
+                  <option value="">{t('Select state')}</option>
                   {STATE_OPTIONS.map((st) => (
                     <option key={st} value={st}>{st}</option>
                   ))}
                 </select>
                 {touched.state && errors.state ? (
-                  <p className="field-error" role="alert">{errors.state}</p>
+                  <p className="field-error" role="alert">{t(errors.state)}</p>
                 ) : null}
               </div>
               <div className="field-group">
                 <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="ad-city">
-                  District <span className="required-star">*</span>
+                  {t('District')} <span className="required-star">*</span>
                 </label>
                 <select
                   id="ad-city"
@@ -145,20 +147,20 @@ export function CommunicationAddress() {
                   onChange={(e) => setDistrict(e.target.value)}
                   onBlur={() => markTouched('district')}
                 >
-                  <option value="">Select district</option>
+                  <option value="">{t('Select district')}</option>
                   {districts.map((dist) => (
                     <option key={dist} value={dist}>{dist}</option>
                   ))}
                 </select>
                 {touched.district && errors.district ? (
-                  <p className="field-error" role="alert">{errors.district}</p>
+                  <p className="field-error" role="alert">{t(errors.district)}</p>
                 ) : null}
               </div>
             </div>
 
             <div className="field-group">
               <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="ad-pin">
-                Pincode <span className="required-star">*</span>
+                {t('Pincode')} <span className="required-star">*</span>
               </label>
               <input
                 id="ad-pin"
@@ -171,13 +173,13 @@ export function CommunicationAddress() {
                 onBlur={() => markTouched('pincode')}
               />
               {touched.pincode && errors.pincode ? (
-                <p className="field-error" role="alert">{errors.pincode}</p>
+                <p className="field-error" role="alert">{t(errors.pincode)}</p>
               ) : null}
             </div>
           </section>
 
           <button type="submit" className="btn-primary" disabled={!isValid || submitting}>
-            Save changes
+            {t('Save changes')}
           </button>
         </div>
       </form>

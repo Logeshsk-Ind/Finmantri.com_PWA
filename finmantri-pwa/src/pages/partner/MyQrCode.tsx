@@ -1,6 +1,7 @@
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { MOCK_PARTNER_PROFILE } from '../../api/partner';
+import { useI18n } from '../../i18n/I18nContext';
 import finmantriLogo from '../../assets/auth/finmantri-logo.png';
 import qrPlaceholder from '../../assets/partner/qr-placeholder.svg';
 import downloadBlue from '../../assets/partner/download-blue.svg';
@@ -10,6 +11,7 @@ const SITE_URL = MOCK_PARTNER_PROFILE.websiteUrl;
 
 /** P11: My QR Code (Figma 92:801) */
 export function MyQrCode() {
+  const { t } = useI18n();
   async function handleShare() {
     if (navigator.share) {
       try {
@@ -29,7 +31,7 @@ export function MyQrCode() {
       <TopBar
         title="My QR code"
         right={
-          <button type="button" className="icon-btn" aria-label="Share QR code" onClick={() => void handleShare()}>
+          <button type="button" className="icon-btn" aria-label={t('Share QR code')} onClick={() => void handleShare()}>
             <img src={shareWhite} alt="" className="icon-22" width={22} height={22} />
           </button>
         }
@@ -47,7 +49,7 @@ export function MyQrCode() {
           </div>
 
           <div className="qr-box">
-            <img src={qrPlaceholder} alt="Partner QR code" className="qr-img" width={168} height={168} />
+            <img src={qrPlaceholder} alt={t('Partner QR code')} className="qr-img" width={168} height={168} />
           </div>
 
           <div className="screen-stack screen-stack--xs">
@@ -63,11 +65,11 @@ export function MyQrCode() {
         <div className="btn-row">
           <button type="button" className="btn-outline-sm" onClick={() => window.print()}>
             <img src={downloadBlue} alt="" className="icon-20" width={20} height={20} />
-            <span>Download</span>
+            <span>{t('Download')}</span>
           </button>
           <button type="button" className="btn-primary-sm" onClick={() => void handleShare()}>
             <img src={shareWhite} alt="" className="icon-20" width={20} height={20} />
-            <span>Share</span>
+            <span>{t('Share')}</span>
           </button>
         </div>
         <div className="home-indicator" aria-hidden="true" />

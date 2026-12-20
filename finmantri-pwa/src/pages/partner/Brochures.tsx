@@ -1,5 +1,6 @@
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { useI18n } from '../../i18n/I18nContext';
 import posterPlaceholder from '../../assets/partner/poster-placeholder.svg';
 
 const POSTERS = [
@@ -11,6 +12,7 @@ const POSTERS = [
 
 /** P7: Brochures & Posters Viewer (Figma 93:1132) */
 export function Brochures() {
+  const { t } = useI18n();
   return (
     <PhoneFrame>
       <TopBar title="Brochures & posters" />
@@ -22,7 +24,7 @@ export function Brochures() {
                 <img src={posterPlaceholder} alt="" className="icon-32" width={32} height={32} />
                 <span>[CONTENT PENDING]</span>
               </div>
-              <span>{title}</span>
+              <span>{t(title)}</span>
             </div>
           ))}
         </div>

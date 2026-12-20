@@ -8,6 +8,12 @@
     npm run build
     npm run preview
 
+## Design notes
+Design notes are hidden by default. Add ?notes=1 to the URL to show them for review.
+
+## Mock accounts
+Mock accounts are stored in memory only and reset when the page reloads. Testing Log in after a reload requires the review test account (`9999999999` / `Test@1234`, customer).
+
 ## Structure
 - src/styles/tokens.css   colours, spacing, buttons, cards, chips (from Figma)
 - src/components/         PhoneFrame, TopBar, BottomNav, ScreenPending

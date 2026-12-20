@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { mockSubmitLoanRequest } from '../../api/customer';
+import { useI18n } from '../../i18n/I18nContext';
 
 const LOAN_TYPES = [
   { slug: 'personal-loan', label: 'Personal Loan' },
@@ -13,11 +14,43 @@ const LOAN_TYPES = [
   { slug: 'gold-loan', label: 'Gold Loan' }
 ];
 
+const PENDING_OPTION = '[OPTIONS PENDING]';
+
+const PENDING_OPTION_PRODUCTS = new Set([
+  'saving-accounts',
+  'visa-card',
+  'demat-account',
+  'home-insurance'
+]);
+
+const PRODUCT_TITLE_OVERRIDES: Record<string, string> = {
+  'saving-accounts': 'Saving Accounts',
+  'visa-card': 'Visa Card',
+  'demat-account': 'Demat Account',
+  'health-insurance': 'Health Insurance',
+  'vehicle-insurance': 'Vehicle Insurance',
+  'home-insurance': 'Home Insurance'
+};
+
 /** C7: Loan Request Form (Figma 93:147) */
 export function LoanRequest() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const { product } = useParams();
-  const initialType = LOAN_TYPES.find((t) => t.slug === product)?.label ?? 'Personal Loan';
+  const isPendingProduct = Boolean(product && PENDING_OPTION_PRODUCTS.has(product));
+  const options = isPendingProduct
+    ? [PENDING_OPTION]
+    : product === 'health-insurance'
+      ? ['Star Health Insurance', 'Care Health Insurance']
+      : product === 'vehicle-insurance'
+        ? ['Motor Insurance Policy Bazaar']
+        : LOAN_TYPES.map((t) => t.label);
+  const initialType = isPendingProduct
+    ? PENDING_OPTION
+    : product === 'health-insurance' || product === 'vehicle-insurance'
+      ? options[0]
+      : LOAN_TYPES.find((t) => t.slug === product)?.label ?? 'Personal Loan';
+  const pageTitle = (product && PRODUCT_TITLE_OVERRIDES[product]) ?? 'Loan request';
 
   const [loanType, setLoanType] = useState(initialType);
   const [amount, setAmount] = useState('');
@@ -41,7 +74,7 @@ export function LoanRequest() {
     if (!isValid || submitting) return;
     setSubmitting(true);
     try {
-      await mockSubmitLoanRequest({
+      const res = await mockSubmitLoanRequest({
         loanType,
         amount: Number(amount),
         pincode,
@@ -50,7 +83,7 @@ export function LoanRequest() {
         email: email.trim(),
         consentAccepted: consent
       });
-      navigate('/customer/dashboard');
+      navigate('/customer/dashboard', { state: { submittedRef: res.ref } });
     } finally {
       setSubmitting(false);
     }
@@ -58,25 +91,25 @@ export function LoanRequest() {
 
   return (
     <PhoneFrame>
-      <TopBar title="Loan request" />
+      <TopBar title={pageTitle} />
       <form className="phone-body screen-surface" onSubmit={handleSubmit}>
         <div className="screen-stack screen-stack--sm">
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="loan-type">Loan type</label>
+            <label className="field-label-tight" htmlFor="loan-type">{t('Loan type')}</label>
             <select
               id="loan-type"
               className="input input--rounded"
               value={loanType}
               onChange={(e) => setLoanType(e.target.value)}
             >
-              {LOAN_TYPES.map((t) => (
-                <option key={t.slug} value={t.label}>{t.label}</option>
+              {options.map((label) => (
+                <option key={label} value={label}>{label.startsWith('[') ? label : t(label)}</option>
               ))}
             </select>
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="loan-amount">Amount (₹)</label>
+            <label className="field-label-tight" htmlFor="loan-amount">{t('Amount (₹)')}</label>
             <input
               id="loan-amount"
               type="number"
@@ -89,7 +122,7 @@ export function LoanRequest() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="loan-pincode">Pincode</label>
+            <label className="field-label-tight" htmlFor="loan-pincode">{t('Pincode')}</label>
             <input
               id="loan-pincode"
               inputMode="numeric"
@@ -102,7 +135,7 @@ export function LoanRequest() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="loan-name">Full name</label>
+            <label className="field-label-tight" htmlFor="loan-name">{t('Full name')}</label>
             <input
               id="loan-name"
               className="input input--rounded"
@@ -113,7 +146,7 @@ export function LoanRequest() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="loan-mobile">Mobile</label>
+            <label className="field-label-tight" htmlFor="loan-mobile">{t('Mobile')}</label>
             <input
               id="loan-mobile"
               inputMode="numeric"
@@ -126,7 +159,7 @@ export function LoanRequest() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="loan-email">Email</label>
+            <label className="field-label-tight" htmlFor="loan-email">{t('Email')}</label>
             <input
               id="loan-email"
               type="email"
@@ -145,7 +178,7 @@ export function LoanRequest() {
               onChange={(e) => setConsent(e.target.checked)}
             />
             {/* Internal note: Legal review still required before launch (DECISIONS_LOG Q9). */}
-            <span>I agree that Finmantri and its partners can check my credit information for this request.</span>
+            <span>{t('I agree that Finmantri and its partners can check my credit information for this request.')}</span>
           </label>
         </div>
       </form>
@@ -157,7 +190,7 @@ export function LoanRequest() {
           disabled={!isValid || submitting}
           onClick={() => void handleSubmit()}
         >
-          Submit request
+          {t('Submit request')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

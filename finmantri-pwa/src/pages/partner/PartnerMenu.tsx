@@ -1,6 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { BottomNav, PARTNER_NAV } from '../../components/BottomNav';
+import { mockLogout } from '../../api/auth';
+import { useI18n } from '../../i18n/I18nContext';
 import menuAvatar from '../../assets/partner/menu-avatar.svg';
 import menuChecklist from '../../assets/partner/menu-checklist.svg';
 import menuChevron from '../../assets/partner/menu-chevron.svg';
@@ -26,11 +28,12 @@ const MENU_ITEMS = [
 
 /** P20: Partner Menu (Figma 95:1981) */
 export function PartnerMenu() {
+  const { t } = useI18n();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    // TODO: call POST /auth/logout (Member 1 API)
-    sessionStorage.clear();
+  async function handleLogout() {
+    // TODO: call the logout API (Member 1).
+    await mockLogout();
     navigate('/');
   }
 
@@ -50,12 +53,12 @@ export function PartnerMenu() {
 
       <div className="phone-body screen-surface">
         <div className="screen-stack">
-          <nav className="settings-card" aria-label="Partner menu">
+          <nav className="settings-card" aria-label={t('Partner menu')}>
             {MENU_ITEMS.map((item) => (
               <Link key={item.label} to={item.to} className="settings-row">
                 <span className="settings-row__left">
                   <img src={item.icon} alt="" className="icon-20" width={20} height={20} />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                 </span>
                 <img src={menuChevron} alt="" className="icon-20" width={20} height={20} />
               </Link>
@@ -64,7 +67,7 @@ export function PartnerMenu() {
             <button type="button" className="settings-row settings-row--danger" onClick={handleLogout}>
               <span className="settings-row__left">
                 <img src={menuLogout} alt="" className="icon-20" width={20} height={20} />
-                <span>Logout</span>
+                <span>{t('Logout')}</span>
               </span>
             </button>
           </nav>

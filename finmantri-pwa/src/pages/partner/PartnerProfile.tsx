@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { LanguageToggle } from '../../components/LanguageToggle';
+import { useI18n } from '../../i18n/I18nContext';
 import profAvatar from '../../assets/customer/prof-avatar.svg';
 import profBasic from '../../assets/customer/prof-basic.svg';
 import profPending from '../../assets/partner/prof-pending.svg';
@@ -14,9 +15,10 @@ import calcChevron from '../../assets/customer/calc-chevron.svg';
 
 /** P14: My Profile (Partner) (Figma 95:1703) */
 export function PartnerProfile() {
+  const { t } = useI18n();
   return (
     <PhoneFrame>
-      <TopBar title="My profile" right={<LanguageToggle onBlue />} />
+      <TopBar title="My profile" variant="menu" right={<LanguageToggle onBlue />} />
       <div className="header-gradient hero-header-extra">
         <div className="profile-hero">
           <div className="profile-avatar">
@@ -30,7 +32,7 @@ export function PartnerProfile() {
       <div className="phone-body screen-surface">
         <div className="screen-stack screen-stack--sm">
           <p className="proposal-note">
-            Details you enter are checked by your Relationship Manager before they are marked verified.
+            {t('Details you enter are checked by your Relationship Manager before they are marked verified.')}
           </p>
 
           <Link to="/partner/profile/basic" className="profile-accent-card">
@@ -39,10 +41,10 @@ export function PartnerProfile() {
               <span className="profile-accent-left">
                 <img src={profBasic} alt="" className="icon-22" width={22} height={22} />
                 <span className="screen-stack screen-stack--xs">
-                  <span className="choice-card__title">Basic profile information</span>
+                  <span className="choice-card__title">{t('Basic profile information')}</span>
                   <span className="status-chip status-chip--progress">
                     <img src={profPending} alt="" className="icon-14" width={14} height={14} />
-                    Pending verification
+                    {t('Pending verification')}
                   </span>
                 </span>
               </span>
@@ -56,12 +58,12 @@ export function PartnerProfile() {
               <span className="profile-accent-left">
                 <img src={profAddress} alt="" className="icon-22" width={22} height={22} />
                 <span className="screen-stack screen-stack--xs">
-                  <span className="choice-card__title">Communication address</span>
+                  <span className="choice-card__title">{t('Communication address')}</span>
                   <span className="status-chip status-chip--action">
                     <img src={profAlert} alt="" className="icon-14" width={14} height={14} />
-                    Action required
+                    {t('Action required')}
                   </span>
-                  <span className="profile-hint-err">Add your pincode</span>
+                  <span className="profile-hint-err">{t('Add your pincode')}</span>
                 </span>
               </span>
               <img src={calcChevron} alt="" className="icon-20" width={20} height={20} />
@@ -74,9 +76,9 @@ export function PartnerProfile() {
               <span className="profile-accent-left">
                 <img src={profKyc} alt="" className="icon-22" width={22} height={22} />
                 <span className="screen-stack screen-stack--xs">
-                  <span className="choice-card__title">KYC details</span>
-                  <span className="status-chip status-chip--muted">Not entered</span>
-                  <span className="quick-tile__sub">Needed before first payout</span>
+                  <span className="choice-card__title">{t('KYC details')}</span>
+                  <span className="status-chip status-chip--muted">{t('Not entered')}</span>
+                  <span className="quick-tile__sub">{t('Needed before first payout')}</span>
                 </span>
               </span>
               <img src={calcChevron} alt="" className="icon-20" width={20} height={20} />
@@ -89,19 +91,19 @@ export function PartnerProfile() {
               <span className="profile-accent-left">
                 <img src={profBank} alt="" className="icon-22" width={22} height={22} />
                 <span className="screen-stack screen-stack--xs">
-                  <span className="choice-card__title">Bank details</span>
-                  <span className="status-chip status-chip--muted">Not entered</span>
-                  <span className="quick-tile__sub">Needed before first payout</span>
+                  <span className="choice-card__title">{t('Bank details')}</span>
+                  <span className="status-chip status-chip--muted">{t('Not entered')}</span>
+                  <span className="quick-tile__sub">{t('Needed before first payout')}</span>
                 </span>
               </span>
               <img src={calcChevron} alt="" className="icon-20" width={20} height={20} />
             </span>
           </Link>
 
-          <Link to="/partner/profile/basic" className="list-card">
+          <Link to="/partner/profile/store" className="list-card">
             <img src={profStore} alt="" className="icon-22" width={22} height={22} />
             <span className="list-card__body">
-              <span className="choice-card__title">Update store details</span>
+              <span className="choice-card__title">{t('Update store details')}</span>
             </span>
             <img src={calcChevron} alt="" className="icon-20" width={20} height={20} />
           </Link>

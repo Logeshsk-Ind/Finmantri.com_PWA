@@ -5,6 +5,7 @@ import taDict from './ta.json';
 
 type Dictionary = Record<string, string>;
 
+// TODO: Tamil wording is draft. Reviewer to confirm.
 const DICTS: Record<AppLanguage, Dictionary> = {
   en: enDict,
   ta: taDict
@@ -33,7 +34,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       lang,
       setLang: setLangState,
       toggleLang: () => setLangState((prev) => (prev === 'en' ? 'ta' : 'en')),
-      t: (key: string) => dict[key] ?? (lang === 'ta' ? '[TAMIL CONTENT PENDING]' : key)
+      t: (key: string) => {
+        const value = dict[key];
+        if (!value || (lang === 'ta' && value === '[TAMIL CONTENT PENDING]')) {
+          return DICTS.en[key] ?? key;
+        }
+        return value;
+      }
     };
   }, [lang]);
 

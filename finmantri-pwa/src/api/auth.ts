@@ -1,8 +1,9 @@
 /**
- * Mock Auth API and client-side session state.
+ * Mock Auth API and in-memory session state.
+ * DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
  * Matches the Member 1 API endpoint style referenced in ForgotPassword.tsx.
- * TODO: replace every mock function with real Member 1 API calls once the team briefs/endpoints are provided.
  */
+import { createAccountIfMissing, findAccount, setAccountPassword } from '../store/accountStore';
 
 export type UserRole = 'customer' | 'partner';
 export type LoginPreference = 'otp' | 'password';
@@ -25,37 +26,46 @@ export type LoginResponse =
   | { ok: true; token: string; role: UserRole }
   | { ok: false; error: string };
 
-const STORAGE_ROLE = 'finmantri_role';
-const STORAGE_MOBILE = 'finmantri_mobile';
-const STORAGE_LANG = 'finmantri_lang';
-const STORAGE_MOCK_PASSWORD = 'finmantri_mock_password';
-
 /** Temporary mock password until Member 1's auth API is connected. */
 export const MOCK_TEST_PASSWORD = 'Password@123';
 
+// In-memory session state only (do not persist in sessionStorage/localStorage).
+const memorySession: {
+  role: UserRole;
+  mobile: string;
+  lang: AppLanguage;
+  token: string | null;
+  mockPassword: string | null;
+} = {
+  role: 'customer',
+  mobile: '',
+  lang: 'en',
+  token: null,
+  mockPassword: null
+};
+
 export function getSavedRole(): UserRole {
-  const val = sessionStorage.getItem(STORAGE_ROLE);
-  return val === 'partner' ? 'partner' : 'customer';
+  return memorySession.role;
 }
 
 export function setSavedRole(role: UserRole): void {
-  sessionStorage.setItem(STORAGE_ROLE, role);
+  memorySession.role = role;
 }
 
 export function getSavedMobile(): string {
-  return sessionStorage.getItem(STORAGE_MOBILE) ?? '';
+  return memorySession.mobile;
 }
 
 export function setSavedMobile(mobile: string): void {
-  sessionStorage.setItem(STORAGE_MOBILE, mobile);
+  memorySession.mobile = mobile;
 }
 
 export function getSavedLanguage(): AppLanguage {
-  return sessionStorage.getItem(STORAGE_LANG) === 'ta' ? 'ta' : 'en';
+  return memorySession.lang;
 }
 
 export function setSavedLanguage(lang: AppLanguage): void {
-  sessionStorage.setItem(STORAGE_LANG, lang);
+  memorySession.lang = lang;
 }
 
 export function maskMobile(mobile: string): string {
@@ -63,33 +73,80 @@ export function maskMobile(mobile: string): string {
   return `${mobile.slice(0, 2)}xxxx ${mobile.slice(6)}`;
 }
 
+// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
 export async function mockSendOtp(req: SendOtpRequest): Promise<SendOtpResponse> {
   // TODO: call POST /auth/send-otp (Member 1 API)
   setSavedMobile(req.mobile);
   return { ok: true, expiresInSeconds: 30, maskedMobile: maskMobile(req.mobile) };
 }
 
-export async function mockVerifyOtp(_req: VerifyOtpRequest): Promise<VerifyOtpResponse> {
+// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
+export async function mockVerifyOtp(req: VerifyOtpRequest): Promise<VerifyOtpResponse> {
   // TODO: call POST /auth/verify-otp (Member 1 API)
-  return { ok: true, token: 'mock-session-token', isNewUser: true };
+  const existing = findAccount(req.mobile);
+  createAccountIfMissing(req.mobile, getSavedRole());
+  setSavedMobile(req.mobile);
+  memorySession.token = 'mock-session-token';
+  return { ok: true, token: memorySession.token, isNewUser: !existing };
 }
 
+// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
 export async function mockSaveLoginPreference(req: LoginPreferenceRequest): Promise<LoginPreferenceResponse> {
   // TODO: call POST /auth/login-preference (Member 1 API)
   return { ok: true, preference: req.preference };
 }
 
+// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
 export async function mockCreatePassword(req: CreatePasswordRequest): Promise<CreatePasswordResponse> {
   // TODO: call POST /auth/create-password (Member 1 API)
-  sessionStorage.setItem(STORAGE_MOCK_PASSWORD, req.password);
+  if (memorySession.mobile) {
+    createAccountIfMissing(memorySession.mobile, getSavedRole());
+    setAccountPassword(memorySession.mobile, req.password);
+  }
+  memorySession.mockPassword = req.password;
   return { ok: true };
 }
 
+// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
 export async function mockLoginWithPassword(req: LoginRequest): Promise<LoginResponse> {
-  // TODO: call POST /auth/login (Member 1 API) to verify credentials server-side.
-  const expectedPassword = sessionStorage.getItem(STORAGE_MOCK_PASSWORD) ?? MOCK_TEST_PASSWORD;
-  if (req.password !== expectedPassword) {
-    return { ok: false, error: 'Incorrect mobile number or password' };
+  // TODO: Mock store. Member 1's auth API must check mobile and password on the server. Shape to be confirmed by the contract from Member 1.
+  const account = findAccount(req.mobile);
+  if (!account) {
+    return { ok: false, error: 'This mobile number is not registered. Create an account.' };
   }
-  return { ok: true, token: 'mock-session-token', role: getSavedRole() };
+  if (account.password !== req.password) {
+    return { ok: false, error: 'Incorrect mobile number or password.' };
+  }
+  setSavedMobile(account.mobile);
+  setSavedRole(account.role);
+  memorySession.token = 'mock-session-token';
+  return { ok: true, token: memorySession.token, role: account.role };
+}
+
+// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
+export async function mockChangePassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  // TODO: call POST /auth/change-password (Member 1 API) to verify current password and update server-side.
+  const account = memorySession.mobile ? findAccount(memorySession.mobile) : undefined;
+  const expectedPassword = account?.password ?? memorySession.mockPassword ?? MOCK_TEST_PASSWORD;
+  if (currentPassword !== expectedPassword) {
+    return { ok: false, error: 'Current password is incorrect.' };
+  }
+  if (account) {
+    setAccountPassword(account.mobile, newPassword);
+  }
+  memorySession.mockPassword = newPassword;
+  return { ok: true };
+}
+
+// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
+export async function mockLogout(): Promise<{ ok: true }> {
+  // TODO: call the logout API (Member 1).
+  memorySession.role = 'customer';
+  memorySession.mobile = '';
+  memorySession.token = null;
+  memorySession.mockPassword = null;
+  return { ok: true };
 }

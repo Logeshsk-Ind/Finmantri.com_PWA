@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { mockRequestCallback } from '../../api/partner';
+import { useI18n } from '../../i18n/I18nContext';
 import iconSearch from '../../assets/customer/icon-search.svg';
 
 /** P4: Partner Callback Form (Figma 93:872) */
 export function CallbackForm() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
   const [contactNumber, setContactNumber] = useState('');
@@ -51,15 +53,15 @@ export function CallbackForm() {
       <TopBar title="Microsite preview" />
       <form className="phone-body screen-surface" onSubmit={handleSubmit}>
         <div className="screen-stack screen-stack--sm">
-          <h2 className="screen-heading screen-heading--md">Get a call back from me</h2>
+          <h2 className="screen-heading screen-heading--md">{t('Get a call back from me')}</h2>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-name">Full name</label>
+            <label className="field-label-tight" htmlFor="cb-name">{t('Full name')}</label>
             <input id="cb-name" className="input input--rounded" placeholder="Ravi Kumar" value={fullName} onChange={(e) => setFullName(e.target.value)} />
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-phone">Contact number</label>
+            <label className="field-label-tight" htmlFor="cb-phone">{t('Contact number')}</label>
             <input
               id="cb-phone"
               inputMode="numeric"
@@ -72,12 +74,12 @@ export function CallbackForm() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-email">Email</label>
+            <label className="field-label-tight" htmlFor="cb-email">{t('Email')}</label>
             <input id="cb-email" type="email" className="input input--rounded" placeholder="ravi.k@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-pin">Pincode</label>
+            <label className="field-label-tight" htmlFor="cb-pin">{t('Pincode')}</label>
             <div className="search-wrap">
               <img src={iconSearch} alt="" className="search-icon" width={20} height={20} />
               <input
@@ -86,7 +88,7 @@ export function CallbackForm() {
                 maxLength={6}
                 className="input input--rounded"
                 style={{ paddingLeft: 40 }}
-                placeholder="Search pincode"
+                placeholder={t('Search pincode')}
                 value={pincode}
                 onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               />
@@ -94,28 +96,28 @@ export function CallbackForm() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-cat">Category</label>
+            <label className="field-label-tight" htmlFor="cb-cat">{t('Category')}</label>
             <select id="cb-cat" className="input input--rounded" value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="Loan">Loan</option>
+              <option value="Loan">{t('Loan')}</option>
             </select>
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-prod">Product type</label>
+            <label className="field-label-tight" htmlFor="cb-prod">{t('Product type')}</label>
             <select id="cb-prod" className="input input--rounded" value={productType} onChange={(e) => setProductType(e.target.value)}>
-              <option value="Personal Loan">Personal Loan</option>
+              <option value="Personal Loan">{t('Personal Loan')}</option>
             </select>
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-sub">Sub-product type</label>
+            <label className="field-label-tight" htmlFor="cb-sub">{t('Sub-product type')}</label>
             <select id="cb-sub" className="input input--rounded" value={subProductType} onChange={(e) => setSubProductType(e.target.value)}>
-              <option value="Salaried">Salaried</option>
+              <option value="Salaried">{t('Salaried')}</option>
             </select>
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cb-amt">Loan amount</label>
+            <label className="field-label-tight" htmlFor="cb-amt">{t('Loan amount')}</label>
             <input
               id="cb-amt"
               type="number"
@@ -131,7 +133,7 @@ export function CallbackForm() {
 
       <div className="screen-footer">
         <button type="button" className="btn-primary" disabled={!isValid || submitting} onClick={() => void handleSubmit()}>
-          Request callback
+          {t('Request callback')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

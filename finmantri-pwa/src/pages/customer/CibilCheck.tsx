@@ -2,11 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { DesignNote } from '../../components/DesignNote';
 import { mockCheckCibil } from '../../api/customer';
+import { useI18n } from '../../i18n/I18nContext';
 
 /** C11: CIBIL Score Check (Figma 92:497) */
 export function CibilCheck() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
@@ -49,7 +52,7 @@ export function CibilCheck() {
       <form className="phone-body screen-surface" onSubmit={handleSubmit}>
         <div className="screen-stack screen-stack--sm">
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cibil-name">Full name as per PAN</label>
+            <label className="field-label-tight" htmlFor="cibil-name">{t('Full name as per PAN')}</label>
             <input
               id="cibil-name"
               className="input input--rounded"
@@ -60,7 +63,7 @@ export function CibilCheck() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cibil-mobile">Mobile</label>
+            <label className="field-label-tight" htmlFor="cibil-mobile">{t('Mobile')}</label>
             <input
               id="cibil-mobile"
               inputMode="numeric"
@@ -73,7 +76,7 @@ export function CibilCheck() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cibil-email">Email</label>
+            <label className="field-label-tight" htmlFor="cibil-email">{t('Email')}</label>
             <input
               id="cibil-email"
               type="email"
@@ -85,7 +88,7 @@ export function CibilCheck() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cibil-pan">PAN number</label>
+            <label className="field-label-tight" htmlFor="cibil-pan">{t('PAN number')}</label>
             <input
               id="cibil-pan"
               maxLength={10}
@@ -97,7 +100,7 @@ export function CibilCheck() {
           </div>
 
           <div className="field-group">
-            <label className="field-label-tight" htmlFor="cibil-dob">Date of birth</label>
+            <label className="field-label-tight" htmlFor="cibil-dob">{t('Date of birth')}</label>
             <input
               id="cibil-dob"
               type="date"
@@ -114,8 +117,11 @@ export function CibilCheck() {
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
             />
-            {/* Internal note: Legal review still required before launch (DECISIONS_LOG Q9). */}
-            <span>I agree that Finmantri and its partners can check my credit information for this request.</span>
+            <span>
+              {t('I agree that Finmantri and its partners can check my credit information for this request.')}
+              <br />
+              <DesignNote text={t('Legal review pending.')} kind="pending" />
+            </span>
           </label>
         </div>
       </form>
@@ -127,7 +133,7 @@ export function CibilCheck() {
           disabled={!isValid || submitting}
           onClick={() => void handleSubmit()}
         >
-          Check CIBIL score
+          {t('Check CIBIL score')}
         </button>
         <div className="home-indicator" aria-hidden="true" />
       </div>

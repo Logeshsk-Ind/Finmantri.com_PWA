@@ -1900,9 +1900,10 @@
 }
 
 .menu-profile-banner {
-  background: linear-gradient(180deg, var(--color-header-top) 0%, var(--color-header-bottom) 100%);
+  background: linear-gradient(180deg, var(--color-accent-blue) 0%, var(--color-primary) 100%);
   color: var(--color-white);
   padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: 0 0 var(--space-6) var(--space-6);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -2182,7 +2183,7 @@
   left: 50%;
   bottom: calc(var(--home-indicator-h) + var(--space-8) + var(--space-6));
   transform: translateX(-50%);
-  background: var(--color-text);
+  background: var(--color-text-strong);
   color: var(--color-white);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
@@ -2191,4 +2192,159 @@
   white-space: nowrap;
   box-shadow: var(--shadow-frame);
   z-index: 20;
+}
+
+/* TopBar variants matching Figma headers */
+.topbar {
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.topbar--white {
+  background: var(--color-white);
+  border-bottom: 1px solid var(--color-border-soft);
+  color: var(--color-text-strong);
+}
+
+.topbar--menu {
+  background: linear-gradient(180deg, var(--color-accent-blue) 0%, var(--color-primary) 100%);
+  color: var(--color-white);
+  border-radius: 0 0 var(--space-6) var(--space-6);
+}
+
+.topbar__back {
+  width: 36px;
+  height: 36px;
+  margin-left: calc(var(--space-2) * -1);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.topbar__title {
+  margin: 0;
+  flex: 1;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 24px;
+}
+
+/* BottomNav with icon above label */
+.bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  border-top: 1px solid var(--color-border-soft);
+  background: var(--color-white);
+  padding: var(--space-2) var(--space-1) var(--home-indicator-h);
+  flex-shrink: 0;
+}
+
+.bottom-nav__item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  padding: 0 2px;
+  text-decoration: none;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.bottom-nav__item--active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.bottom-nav__icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.bottom-nav__label {
+  display: block;
+  width: 100%;
+  font-size: 11px;
+  line-height: 14px;
+  min-height: 28px;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* DesignNote: accessible (>= 4.5:1 contrast, 12px+) annotation hidden in production */
+.design-note {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 16px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.design-note--pending,
+.design-note--confirm {
+  background: var(--color-pending-bg);
+  color: var(--color-pending-text);
+}
+
+.design-note--proposal {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-deep);
+}
+
+.settings-row--disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.coming-soon-label {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.profile-accent-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-accent-btn:focus-visible,
+.settings-row:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.profile-status-banner {
+  background: var(--color-pending-bg);
+  color: var(--color-pending-text);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 20px;
+}
+
+.profile-status-banner--ok {
+  background: var(--color-success-tint);
+  color: var(--color-success-dark);
 }

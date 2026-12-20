@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { BottomNav, CUSTOMER_NAV } from '../../components/BottomNav';
+import { useI18n } from '../../i18n/I18nContext';
 import iconHealth from '../../assets/customer/ins-health.svg';
 import iconVehicle from '../../assets/customer/loan-car.svg';
 import iconHome from '../../assets/customer/loan-home.svg';
@@ -16,6 +17,7 @@ const INSURANCE_ITEMS = [
 
 /** C8: Insurance List (Figma 93:213) */
 export function InsuranceList() {
+  const { t } = useI18n();
   return (
     <PhoneFrame>
       <TopBar title="Insurance" showBack={false} />
@@ -26,7 +28,7 @@ export function InsuranceList() {
               <span className="category-tile__icon">
                 <img src={item.icon} alt="" className="icon-24" width={24} height={24} />
               </span>
-              <span className="category-tile__title">{item.label}</span>
+              <span className="category-tile__title">{t(item.label)}</span>
             </Link>
           ))}
         </div>

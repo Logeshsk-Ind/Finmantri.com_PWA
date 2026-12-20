@@ -1,5 +1,6 @@
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
+import { useI18n } from '../../i18n/I18nContext';
 import finmantriLogo from '../../assets/auth/finmantri-logo.png';
 import vcAvatar from '../../assets/partner/vc-avatar.svg';
 import vcPhone from '../../assets/partner/vc-phone.svg';
@@ -10,6 +11,7 @@ import shareWhite from '../../assets/partner/share-white.svg';
 
 /** P8: Visiting Card (Figma 95:1578) */
 export function VisitingCard() {
+  const { t } = useI18n();
   async function handleShare() {
     const text = 'Ravi Kumar — Certified FinPartner (FIN000001) • +91 98xxxx xxxx';
     if (navigator.share) {
@@ -43,7 +45,7 @@ export function VisitingCard() {
             </div>
             <div>
               <h2 className="hero-greeting" style={{ fontSize: 'var(--text-xl)' }}>Ravi Kumar</h2>
-              <p className="hero-date">Certified FinPartner</p>
+              <p className="hero-date">{t('Certified FinPartner')}</p>
             </div>
           </div>
 
@@ -63,7 +65,7 @@ export function VisitingCard() {
           </div>
 
           <div className="vc-footer-divider">
-            <p className="partner-tagline">Deal in all type of financial products</p>
+            <p className="partner-tagline">{t('Deal in all type of financial products')}</p>
           </div>
         </article>
       </div>
@@ -72,11 +74,11 @@ export function VisitingCard() {
         <div className="btn-row">
           <button type="button" className="btn-outline-sm" onClick={() => window.print()}>
             <img src={downloadBlue} alt="" className="icon-20" width={20} height={20} />
-            <span>Save to phone</span>
+            <span>{t('Save to phone')}</span>
           </button>
           <button type="button" className="btn-primary-sm" onClick={() => void handleShare()}>
             <img src={shareWhite} alt="" className="icon-20" width={20} height={20} />
-            <span>Share card</span>
+            <span>{t('Share card')}</span>
           </button>
         </div>
         <div className="home-indicator" aria-hidden="true" />
