@@ -1,0 +1,204 @@
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { PhoneFrame } from '../../components/PhoneFrame';
+import { TopBar } from '../../components/TopBar';
+import { getSavedMobile } from '../../api/auth';
+import { mockSaveBasicProfile } from '../../api/partner';
+import {
+  OCCUPATION_OPTIONS,
+  validateAlternateMobile,
+  validateEmail,
+  validateExperience,
+  validateFullName,
+  validateMobile,
+  validateOccupation
+} from '../../utils/profileValidation';
+import secUser from '../../assets/partner/sec-user.svg';
+
+/** P25: Basic Profile Information (Figma 95:1346) */
+export function BasicProfileInfo() {
+  const navigate = useNavigate();
+  const [fullName, setFullName] = useState('Ravi Kumar');
+  const [email, setEmail] = useState('ravi.k@finmantri.com');
+  const [mobile, setMobile] = useState(() => getSavedMobile());
+  const [alternateMobile, setAlternateMobile] = useState('');
+  const [occupation, setOccupation] = useState('');
+  const [experienceYears, setExperienceYears] = useState('');
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const errors = {
+    fullName: validateFullName(fullName),
+    email: validateEmail(email),
+    mobile: validateMobile(mobile, true),
+    alternateMobile: validateAlternateMobile(alternateMobile, mobile),
+    occupation: validateOccupation(occupation),
+    experienceYears: validateExperience(experienceYears)
+  };
+
+  const isValid = Object.values(errors).every((err) => err === null);
+
+  function markTouched(field: string) {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+  }
+
+  async function handleSubmit(e?: FormEvent) {
+    e?.preventDefault();
+    if (!isValid || submitting) return;
+    setSubmitting(true);
+    try {
+      // TODO: backend (Member 1) must run the same validation before saving.
+      await mockSaveBasicProfile({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        alternateMobile: alternateMobile.trim(),
+        occupation,
+        experienceYears: experienceYears.trim()
+      });
+      navigate('/partner/profile');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <PhoneFrame>
+      <TopBar title="Basic profile information" />
+      <form className="phone-body screen-surface" onSubmit={handleSubmit} noValidate>
+        <div className="screen-stack">
+          <p className="proposal-note">
+            Details you enter are checked by your Relationship Manager before they are marked verified.
+          </p>
+
+          <section className="surface-card">
+            <div className="settings-row__left">
+              <img src={secUser} alt="" className="icon-20" width={20} height={20} />
+              <h2 className="section-title">Basic profile information</h2>
+            </div>
+
+            <div className="field-group">
+              <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-name">
+                Full name <span className="required-star">*</span>
+              </label>
+              <input
+                id="bp-name"
+                className="input input--rounded"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                onBlur={() => markTouched('fullName')}
+              />
+              {touched.fullName && errors.fullName ? (
+                <p className="field-error" role="alert">{errors.fullName}</p>
+              ) : null}
+            </div>
+
+            <div className="field-group">
+              <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-email">
+                Email <span className="required-star">*</span>
+              </label>
+              <input
+                id="bp-email"
+                type="email"
+                className="input input--rounded"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => markTouched('email')}
+              />
+              {touched.email && errors.email ? (
+                <p className="field-error" role="alert">{errors.email}</p>
+              ) : null}
+            </div>
+
+            <div className="two-col-row">
+              <div className="field-group">
+                <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-mob">
+                  Mobile number <span className="required-star">*</span>
+                </label>
+                <input
+                  id="bp-mob"
+                  inputMode="numeric"
+                  maxLength={10}
+                  className="input input--rounded"
+                  placeholder="98xxxxxxxx"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  onBlur={() => markTouched('mobile')}
+                />
+                {touched.mobile && errors.mobile ? (
+                  <p className="field-error" role="alert">{errors.mobile}</p>
+                ) : null}
+              </div>
+              <div className="field-group">
+                <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-alt">
+                  Alternate mobile
+                </label>
+                <input
+                  id="bp-alt"
+                  inputMode="numeric"
+                  maxLength={10}
+                  className="input input--rounded"
+                  placeholder="98xxxxxxxx"
+                  value={alternateMobile}
+                  onChange={(e) => setAlternateMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  onBlur={() => markTouched('alternateMobile')}
+                />
+                {touched.alternateMobile && errors.alternateMobile ? (
+                  <p className="field-error" role="alert">{errors.alternateMobile}</p>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="two-col-row">
+              <div className="field-group">
+                <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-occ">
+                  Occupation <span className="required-star">*</span>
+                </label>
+                <select
+                  id="bp-occ"
+                  className="input input--rounded"
+                  value={occupation}
+                  onChange={(e) => setOccupation(e.target.value)}
+                  onBlur={() => markTouched('occupation')}
+                >
+                  <option value="">Select occupation</option>
+                  {OCCUPATION_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+                {touched.occupation && errors.occupation ? (
+                  <p className="field-error" role="alert">{errors.occupation}</p>
+                ) : null}
+              </div>
+              <div className="field-group">
+                <label className="field-label-tight" style={{ fontSize: 'var(--text-xs)' }} htmlFor="bp-exp">
+                  Experience (yrs) <span className="required-star">*</span>
+                </label>
+                <input
+                  id="bp-exp"
+                  inputMode="numeric"
+                  maxLength={2}
+                  className="input input--rounded"
+                  placeholder="0 - 60"
+                  value={experienceYears}
+                  onChange={(e) => setExperienceYears(e.target.value)}
+                  onBlur={() => markTouched('experienceYears')}
+                />
+                {touched.experienceYears && errors.experienceYears ? (
+                  <p className="field-error" role="alert">{errors.experienceYears}</p>
+                ) : null}
+              </div>
+            </div>
+          </section>
+
+          <button type="submit" className="btn-primary" disabled={!isValid || submitting}>
+            Save changes
+          </button>
+        </div>
+      </form>
+
+      <div className="screen-footer" style={{ background: 'var(--color-surface)', borderTop: 0 }}>
+        <div className="home-indicator" aria-hidden="true" />
+      </div>
+    </PhoneFrame>
+  );
+}
