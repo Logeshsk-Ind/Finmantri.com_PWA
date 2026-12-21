@@ -1,0 +1,24 @@
+{
+  "name": "finmantri-monorepo",
+  "private": true,
+  "workspaces": [
+    "finmantri-pwa",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n frontend,backend \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "npm run dev --workspace finmantri-pwa",
+    "dev:backend": "npm run dev --workspace finmantri-member2-backend",
+    "build": "npm run build --workspace finmantri-pwa && npm run build --workspace finmantri-member2-backend",
+    "typecheck": "npm run typecheck --workspace finmantri-pwa && npm run typecheck --workspace finmantri-member2-backend",
+    "test": "npm run test --workspace finmantri-pwa && npm run test --workspace finmantri-member2-backend",
+    "test:frontend": "npm run test --workspace finmantri-pwa",
+    "test:backend": "npm run test --workspace finmantri-member2-backend",
+    "migrate": "npm run db:migrate --workspace finmantri-member2-backend",
+    "seed": "npm run db:seed --workspace finmantri-member2-backend",
+    "start:backend": "npm run start --workspace finmantri-member2-backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

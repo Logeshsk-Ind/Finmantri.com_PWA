@@ -1,9 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { getSavedMobile } from '../../api/auth';
-import { mockSaveBasicProfile } from '../../api/partner';
+import {
+  fetchPartnerProfile,
+  getPartnerProfileState,
+  savePartnerBasicProfile
+} from '../../api/partner';
 import { useI18n } from '../../i18n/I18nContext';
 import {
   OCCUPATION_OPTIONS,
@@ -20,14 +24,33 @@ import secUser from '../../assets/partner/sec-user.svg';
 export function BasicProfileInfo() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [fullName, setFullName] = useState('Ravi Kumar');
-  const [email, setEmail] = useState('ravi.k@finmantri.com');
-  const [mobile, setMobile] = useState(() => getSavedMobile());
-  const [alternateMobile, setAlternateMobile] = useState('');
-  const [occupation, setOccupation] = useState('');
-  const [experienceYears, setExperienceYears] = useState('');
+  const initial = getPartnerProfileState().basic;
+  const [fullName, setFullName] = useState(initial.fullName);
+  const [email, setEmail] = useState(initial.email);
+  const [mobile, setMobile] = useState(() => initial.mobile || getSavedMobile());
+  const [alternateMobile, setAlternateMobile] = useState(initial.alternateMobile);
+  const [occupation, setOccupation] = useState(initial.occupation);
+  const [experienceYears, setExperienceYears] = useState(initial.experienceYears);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchPartnerProfile().then((profile) => {
+      if (!active) return;
+      setFullName(profile.basic.fullName);
+      setEmail(profile.basic.email);
+      setMobile(profile.basic.mobile || getSavedMobile());
+      setAlternateMobile(profile.basic.alternateMobile);
+      setOccupation(profile.basic.occupation);
+      setExperienceYears(profile.basic.experienceYears);
+    }).catch((error: unknown) => {
+      if (active) setLoadError(error instanceof Error ? error.message : 'Unable to load your profile.');
+    });
+    return () => { active = false; };
+  }, []);
 
   const errors = {
     fullName: validateFullName(fullName),
@@ -49,15 +72,17 @@ export function BasicProfileInfo() {
     if (!isValid || submitting) return;
     setSubmitting(true);
     try {
-      // TODO: backend (Member 1) must run the same validation before saving.
-      await mockSaveBasicProfile({
+      await savePartnerBasicProfile({
         fullName: fullName.trim(),
         email: email.trim(),
+        mobile: mobile.trim(),
         alternateMobile: alternateMobile.trim(),
         occupation,
         experienceYears: experienceYears.trim()
       });
       navigate('/partner/profile');
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to save profile changes.');
     } finally {
       setSubmitting(false);
     }
@@ -68,6 +93,8 @@ export function BasicProfileInfo() {
       <TopBar title="Basic profile information" />
       <form className="phone-body screen-surface" onSubmit={handleSubmit} noValidate>
         <div className="screen-stack">
+          {loadError ? <div className="profile-status-banner" role="alert">{t(loadError)}</div> : null}
+          {saveError ? <div className="profile-status-banner" role="alert">{t(saveError)}</div> : null}
           <p className="proposal-note">
             {t('Details you enter are checked by your Relationship Manager before they are marked verified.')}
           </p>

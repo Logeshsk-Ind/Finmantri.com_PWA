@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
@@ -5,7 +6,14 @@ import { BottomNav, CUSTOMER_NAV } from '../../components/BottomNav';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { DesignNote } from '../../components/DesignNote';
 import { mockLogout } from '../../api/auth';
-import { getCustomerProfileState, type ProfileSectionStatus } from '../../api/customer';
+import {
+  fetchCustomerAvatar,
+  fetchCustomerProfile,
+  getCustomerProfileState,
+  type CustomerProfileState,
+  type ProfileSectionStatus,
+  uploadCustomerAvatar
+} from '../../api/customer';
 import { useI18n } from '../../i18n/I18nContext';
 import profAvatar from '../../assets/customer/prof-avatar.svg';
 import profBasic from '../../assets/customer/prof-basic.svg';
@@ -49,7 +57,50 @@ function statusMeta(status: ProfileSectionStatus) {
 export function CustomerProfile() {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const { basic, address } = getCustomerProfileState();
+  const [profile, setProfile] = useState<CustomerProfileState>(getCustomerProfileState());
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [profileMessage, setProfileMessage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const { basic, address } = profile;
+
+  useEffect(() => {
+    let active = true;
+    fetchCustomerProfile().then(async (loadedProfile) => {
+      if (!active) return;
+      setProfile(loadedProfile);
+      if (loadedProfile.avatarAvailable) {
+        const url = await fetchCustomerAvatar();
+        if (active) setAvatarUrl(url);
+        else URL.revokeObjectURL(url);
+      }
+    }).catch((error: unknown) => {
+      if (active) setProfileMessage(error instanceof Error ? error.message : 'Unable to load your profile.');
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => () => {
+    if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+  }, [avatarUrl]);
+
+  async function handleAvatarChange(file?: File) {
+    if (!file) return;
+    setUploading(true);
+    setProfileMessage(null);
+    try {
+      await uploadCustomerAvatar(file);
+      const url = await fetchCustomerAvatar();
+      setAvatarUrl(url);
+      setProfile(await fetchCustomerProfile());
+      setProfileMessage('Profile photo saved.');
+    } catch (error) {
+      setProfileMessage(error instanceof Error ? error.message : 'Unable to save profile photo.');
+    } finally {
+      setUploading(false);
+      if (fileInput.current) fileInput.current.value = '';
+    }
+  }
 
   const basicMeta = statusMeta(basic.status);
   const addressMeta = statusMeta(address.status);
@@ -72,18 +123,39 @@ export function CustomerProfile() {
       <TopBar title="My profile" variant="menu" right={<LanguageToggle onBlue />} />
       <div className="header-gradient hero-header-extra">
         <div className="profile-hero">
-          <div className="profile-avatar">
-            <img src={profAvatar} alt="" className="icon-44" width={44} height={44} />
-          </div>
+          <button
+            type="button"
+            className="profile-avatar"
+            aria-label={t('Change profile photo')}
+            onClick={() => fileInput.current?.click()}
+            disabled={uploading}
+          >
+            <img src={avatarUrl || profAvatar} alt="" className="icon-44" width={44} height={44} />
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png"
+            aria-label={t('Choose profile photo')}
+            style={{ display: 'none' }}
+            onChange={(event) => void handleAvatarChange(event.target.files?.[0])}
+          />
           <h2 className="choice-card__title" style={{ color: 'var(--color-white)' }}>
-            {basic.fullName}
+            {basic.fullName || t('Customer')}
           </h2>
-          <p className="hero-date">FIN000001 • +91 98xxxx xxxx</p>
+          <p className="hero-date">{basic.mobile ? `+91 ${basic.mobile}` : t('Complete your profile')}</p>
+          <p className="hero-date">{t('Profile photo only. Do not upload Aadhaar, PAN, bank, or other ID documents.')}</p>
         </div>
       </div>
 
       <div className="phone-body screen-surface">
         <div className="screen-stack screen-stack--sm">
+          {profileMessage ? (
+            <div className="profile-status-banner" role="status">{t(profileMessage)}</div>
+          ) : null}
+          <button type="button" className="btn-link-primary" onClick={() => fileInput.current?.click()} disabled={uploading}>
+            {t(uploading ? 'Saving profile photo…' : 'Change profile photo')}
+          </button>
           <p className="proposal-note">
             {t('Details you enter are checked by your Relationship Manager before they are marked verified.')}
           </p>
@@ -107,6 +179,11 @@ export function CustomerProfile() {
                   {basic.reason ? (
                     <span className={basic.status === 'ACTION REQUIRED' ? 'profile-hint-err' : 'quick-tile__sub'}>
                       {t(basic.reason)}
+                    </span>
+                  ) : null}
+                  {basic.email || basic.mobile ? (
+                    <span className="quick-tile__sub">
+                      {[basic.email, basic.mobile].filter(Boolean).join(' · ')}
                     </span>
                   ) : null}
                 </span>
@@ -134,6 +211,13 @@ export function CustomerProfile() {
                   {address.reason ? (
                     <span className={address.status === 'ACTION REQUIRED' ? 'profile-hint-err' : 'quick-tile__sub'}>
                       {t(address.reason)}
+                    </span>
+                  ) : null}
+                  {address.line1 ? (
+                    <span className="quick-tile__sub">
+                      {[address.line1, address.area, address.city, address.state, address.pincode]
+                        .filter(Boolean)
+                        .join(', ')}
                     </span>
                   ) : null}
                 </span>

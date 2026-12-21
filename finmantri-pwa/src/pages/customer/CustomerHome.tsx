@@ -1,9 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { BottomNav, CUSTOMER_NAV } from '../../components/BottomNav';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { useI18n } from '../../i18n/I18nContext';
-import { formatInr, getCustomerWalletState } from '../../api/customer';
+import { fetchCustomerProfile, formatInr, getCustomerProfileState, getCustomerWalletState } from '../../api/customer';
 import finmantriLogo from '../../assets/auth/finmantri-logo.png';
 import iconCibil from '../../assets/customer/icon-cibil.svg';
 import iconCalculators from '../../assets/customer/icon-calculators.svg';
@@ -29,7 +30,17 @@ export function CustomerHome() {
   const { t } = useI18n();
   const todayLabel = formatDeviceDate();
   const wallet = getCustomerWalletState();
-  // TODO: replace greeting name and requests list with Member 1/2 API response.
+  const [customerName, setCustomerName] = useState(getCustomerProfileState().basic.fullName);
+  useEffect(() => {
+    let active = true;
+    fetchCustomerProfile().then((profile) => {
+      if (active) setCustomerName(profile.basic.fullName);
+    }).catch(() => {
+      if (active) setCustomerName(getCustomerProfileState().basic.fullName);
+    });
+    return () => { active = false; };
+  }, []);
+  const firstName = customerName.trim().split(/\s+/)[0];
   return (
     <PhoneFrame>
       <header className="header-gradient hero-header-extra">
@@ -41,7 +52,9 @@ export function CustomerHome() {
         </div>
         <div className="screen-stack screen-stack--xs">
           <div className="hero-greeting-row">
-            <h1 className="hero-greeting">{t('Hello, Ravi')}</h1>
+            <h1 className="hero-greeting">
+              {firstName ? t('Hello, {name}').replace('{name}', firstName) : t('Hello')}
+            </h1>
           </div>
           <p className="hero-date">{todayLabel}</p>
         </div>

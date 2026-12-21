@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
-import { getCustomerProfileState, mockSaveCustomerAddress } from '../../api/customer';
+import { fetchCustomerProfile, getCustomerProfileState, saveCustomerAddress } from '../../api/customer';
 import {
   STATE_OPTIONS,
   validateAddressLine,
@@ -23,6 +23,22 @@ export function CustomerAddress() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchCustomerProfile().then((profile) => {
+      if (!active) return;
+      setLine1(profile.address.line1);
+      setArea(profile.address.area);
+      setCity(profile.address.city);
+      setState(profile.address.state);
+      setPincode(profile.address.pincode);
+    }).catch((error: unknown) => {
+      if (active) setLoadError(error instanceof Error ? error.message : 'Unable to load your profile.');
+    });
+    return () => { active = false; };
+  }, []);
 
   const errors = {
     line1: validateAddressLine(line1),
@@ -44,15 +60,17 @@ export function CustomerAddress() {
     setSubmitting(true);
     setSavedMessage(null);
     try {
-      // TODO: backend (Member 1) must run the same validation before saving.
-      const res = await mockSaveCustomerAddress({
+      const res = await saveCustomerAddress({
         line1: line1.trim(),
         area: area.trim(),
         city: city.trim(),
         state,
         pincode
       });
+      setLoadError(null);
       setSavedMessage(res.message);
+    } catch (error) {
+      setSavedMessage(error instanceof Error ? error.message : 'Unable to save profile changes.');
     } finally {
       setSubmitting(false);
     }
@@ -68,9 +86,12 @@ export function CustomerAddress() {
           </p>
 
           {savedMessage ? (
-            <div className="profile-status-banner" role="status">
+            <div className="profile-status-banner" role={loadError ? 'alert' : 'status'}>
               {t(savedMessage)}
             </div>
+          ) : null}
+          {loadError && !savedMessage ? (
+            <div className="profile-status-banner" role="alert">{t(loadError)}</div>
           ) : null}
 
           <section className="surface-card">

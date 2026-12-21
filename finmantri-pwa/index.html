@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="finmantri-scroll-lock">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,12 +8,253 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lobster+Two:ital,wght@1,700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
     />
     <title>Finmantri</title>
+    <style>
+      html.finmantri-scroll-lock,
+      body.finmantri-scroll-lock,
+      body.finmantri-scroll-lock .phone-frame {
+        overflow: hidden !important;
+        touch-action: none;
+      }
+
+      .finmantri-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f5f5f5;
+        opacity: 1;
+        transition: opacity 450ms cubic-bezier(0.4, 0, 0.2, 1),
+          visibility 450ms cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: opacity;
+      }
+
+      .finmantri-loader.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .finmantri-logo {
+        display: block;
+        width: min(85vw, 430px);
+        max-height: 72vh;
+        height: auto;
+        overflow: visible;
+      }
+
+      .finmantri-wordmark {
+        font-family: "Lobster Two", "Brush Script MT", "Segoe Script", cursive;
+        font-size: 62px;
+        font-style: italic;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        user-select: none;
+      }
+
+      .dot-pop {
+        opacity: 0;
+        transform: scale(0);
+        animation: finmantri-dot-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        animation-delay: calc(var(--i, 0) * 40ms);
+        will-change: transform, opacity;
+      }
+
+      @keyframes finmantri-dot-pop {
+        0% { opacity: 0; transform: scale(0); }
+        70% { opacity: 1; transform: scale(1.18); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+
+      .text-slide {
+        opacity: 0;
+        transform: translateY(10px);
+        animation: finmantri-text-slide 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation-delay: 360ms;
+        will-change: transform, opacity;
+      }
+
+      @keyframes finmantri-text-slide {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .text-reveal-rect {
+        transform: translateX(-560px);
+        animation: finmantri-text-wipe 680ms cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        animation-delay: 360ms;
+        will-change: transform;
+      }
+
+      @keyframes finmantri-text-wipe {
+        from { transform: translateX(-560px); }
+        to { transform: translateX(0); }
+      }
+
+      .dot-wave {
+        animation: finmantri-dot-wave 2.2s ease-in-out infinite;
+        animation-delay: calc(1.48s + var(--i, 0) * 55ms);
+        will-change: transform;
+      }
+
+      @keyframes finmantri-dot-wave {
+        0%, 100% { transform: translateY(0) scale(1); }
+        35% { transform: translateY(-4px) scale(1.12); }
+        70% { transform: translateY(2.5px) scale(0.95); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dot-pop,
+        .dot-wave,
+        .text-slide,
+        .text-reveal-rect {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+
+        .finmantri-logo {
+          opacity: 0;
+          animation: finmantri-reduced-fade 350ms ease forwards;
+        }
+
+        .finmantri-loader {
+          transition: opacity 350ms ease, visibility 350ms ease;
+        }
+      }
+
+      @keyframes finmantri-reduced-fade {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+    </style>
   </head>
-  <body>
+  <body class="finmantri-scroll-lock">
+    <div
+      id="finmantri-loader"
+      class="finmantri-loader"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading Finmantri"
+    >
+      <svg
+        class="finmantri-logo"
+        viewBox="0 0 585 205"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="finmantri-mask-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="78%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#000000" />
+          </linearGradient>
+          <mask id="finmantri-text-mask">
+            <rect
+              class="text-reveal-rect"
+              x="165"
+              y="60"
+              width="560"
+              height="100"
+              fill="url(#finmantri-mask-grad)"
+            />
+          </mask>
+        </defs>
+        <g id="trail-bottom-left">
+          <g transform="translate(34.0, 146.0)"><g class="dot-wave" style="--i:0"><circle class="dot-pop" style="--i:0" cx="0" cy="0" r="2.0" fill="#00D4E6" /></g></g>
+          <g transform="translate(54.0, 165.0)"><g class="dot-wave" style="--i:1"><circle class="dot-pop" style="--i:1" cx="0" cy="0" r="2.3" fill="#00D4E6" /></g></g>
+          <g transform="translate(48.6, 149.5)"><g class="dot-wave" style="--i:2"><circle class="dot-pop" style="--i:2" cx="0" cy="0" r="3.0" fill="#03B1EE" /></g></g>
+          <g transform="translate(70.6, 167.4)"><g class="dot-wave" style="--i:3"><circle class="dot-pop" style="--i:3" cx="0" cy="0" r="3.3" fill="#04B0EF" /></g></g>
+          <g transform="translate(64.5, 150.9)"><g class="dot-wave" style="--i:4"><circle class="dot-pop" style="--i:4" cx="0" cy="0" r="3.8" fill="#078FF7" /></g></g>
+          <g transform="translate(88.1, 166.7)"><g class="dot-wave" style="--i:5"><circle class="dot-pop" style="--i:5" cx="0" cy="0" r="4.2" fill="#078BF8" /></g></g>
+          <g transform="translate(81.5, 150.1)"><g class="dot-wave" style="--i:6"><circle class="dot-pop" style="--i:6" cx="0" cy="0" r="4.6" fill="#0A6CFF" /></g></g>
+          <g transform="translate(106.6, 163.0)"><g class="dot-wave" style="--i:7"><circle class="dot-pop" style="--i:7" cx="0" cy="0" r="5.1" fill="#0B68FE" /></g></g>
+          <g transform="translate(99.5, 147.1)"><g class="dot-wave" style="--i:8"><circle class="dot-pop" style="--i:8" cx="0" cy="0" r="5.3" fill="#0F51F7" /></g></g>
+          <g transform="translate(125.9, 156.3)"><g class="dot-wave" style="--i:9"><circle class="dot-pop" style="--i:9" cx="0" cy="0" r="5.9" fill="#104BF5" /></g></g>
+          <g transform="translate(118.4, 141.8)"><g class="dot-wave" style="--i:10"><circle class="dot-pop" style="--i:10" cx="0" cy="0" r="6.1" fill="#1535EE" /></g></g>
+          <g transform="translate(145.7, 146.6)"><g class="dot-wave" style="--i:11"><circle class="dot-pop" style="--i:11" cx="0" cy="0" r="6.7" fill="#162EEC" /></g></g>
+          <g transform="translate(138.0, 134.0)"><g class="dot-wave" style="--i:12"><circle class="dot-pop" style="--i:12" cx="0" cy="0" r="6.8" fill="#1A1AE6" /></g></g>
+          <g transform="translate(166.0, 134.0)"><g class="dot-wave" style="--i:13"><circle class="dot-pop" style="--i:13" cx="0" cy="0" r="7.5" fill="#1A1AE6" /></g></g>
+        </g>
+        <g mask="url(#finmantri-text-mask)">
+          <g class="text-slide">
+            <text x="178" y="132" class="finmantri-wordmark">
+              <tspan fill="#00D4E6">Fin</tspan><tspan fill="#1A1AE6">mantri.com</tspan>
+            </text>
+          </g>
+        </g>
+        <g id="trail-top-arch">
+          <g transform="translate(216.0, 72.0)"><g class="dot-wave" style="--i:14"><circle class="dot-pop" style="--i:14" cx="0" cy="0" r="6.5" fill="#00D4E6" /></g></g>
+          <g transform="translate(233.6, 60.6)"><g class="dot-wave" style="--i:15"><circle class="dot-pop" style="--i:15" cx="0" cy="0" r="7.2" fill="#03B6ED" /></g></g>
+          <g transform="translate(260.0, 72.0)"><g class="dot-wave" style="--i:16"><circle class="dot-pop" style="--i:16" cx="0" cy="0" r="5.8" fill="#03B5EE" /></g></g>
+          <g transform="translate(252.7, 52.0)"><g class="dot-wave" style="--i:17"><circle class="dot-pop" style="--i:17" cx="0" cy="0" r="7.0" fill="#0699F4" /></g></g>
+          <g transform="translate(277.7, 64.7)"><g class="dot-wave" style="--i:18"><circle class="dot-pop" style="--i:18" cx="0" cy="0" r="6.1" fill="#0697F5" /></g></g>
+          <g transform="translate(272.9, 46.2)"><g class="dot-wave" style="--i:19"><circle class="dot-pop" style="--i:19" cx="0" cy="0" r="6.1" fill="#097BFB" /></g></g>
+          <g transform="translate(295.7, 59.6)"><g class="dot-wave" style="--i:20"><circle class="dot-pop" style="--i:20" cx="0" cy="0" r="5.6" fill="#097AFC" /></g></g>
+          <g transform="translate(293.7, 43.0)"><g class="dot-wave" style="--i:21"><circle class="dot-pop" style="--i:21" cx="0" cy="0" r="5.1" fill="#0C60FB" /></g></g>
+          <g transform="translate(314.1, 56.9)"><g class="dot-wave" style="--i:22"><circle class="dot-pop" style="--i:22" cx="0" cy="0" r="4.7" fill="#0C60FB" /></g></g>
+          <g transform="translate(314.6, 42.3)"><g class="dot-wave" style="--i:23"><circle class="dot-pop" style="--i:23" cx="0" cy="0" r="4.1" fill="#1149F4" fill-opacity="0.96" /></g></g>
+          <g transform="translate(333.0, 56.4)"><g class="dot-wave" style="--i:24"><circle class="dot-pop" style="--i:24" cx="0" cy="0" r="3.8" fill="#1148F4" fill-opacity="0.96" /></g></g>
+          <g transform="translate(335.2, 44.0)"><g class="dot-wave" style="--i:25"><circle class="dot-pop" style="--i:25" cx="0" cy="0" r="3.0" fill="#1531ED" fill-opacity="0.80" /></g></g>
+          <g transform="translate(352.2, 58.1)"><g class="dot-wave" style="--i:26"><circle class="dot-pop" style="--i:26" cx="0" cy="0" r="2.8" fill="#1531ED" fill-opacity="0.80" /></g></g>
+          <g transform="translate(355.0, 48.0)"><g class="dot-wave" style="--i:27"><circle class="dot-pop" style="--i:27" cx="0" cy="0" r="1.9" fill="#1A1AE6" fill-opacity="0.60" /></g></g>
+          <g transform="translate(372.0, 62.0)"><g class="dot-wave" style="--i:28"><circle class="dot-pop" style="--i:28" cx="0" cy="0" r="1.8" fill="#1A1AE6" fill-opacity="0.60" /></g></g>
+        </g>
+      </svg>
+    </div>
     <div id="root"></div>
+    <script>
+      (function () {
+        var HIDE_AFTER_LOAD_MS = 1000;
+        var FADE_OUT_MS = 450;
+        var MAX_VISIBLE_MS = 6000;
+        var MAX_HIDE_START_MS = MAX_VISIBLE_MS - FADE_OUT_MS; // Finish fading before the six-second cap.
+        var loader = document.getElementById('finmantri-loader');
+        var html = document.documentElement;
+        var body = document.body;
+        var startTime = performance.now();
+        var dismissed = false;
+        var loadTimer;
+        var safetyTimer;
+
+        function unlockScroll() {
+          html.classList.remove('finmantri-scroll-lock');
+          body.classList.remove('finmantri-scroll-lock');
+        }
+
+        function hideLoader() {
+          if (dismissed) return;
+          dismissed = true;
+          window.clearTimeout(loadTimer);
+          window.clearTimeout(safetyTimer);
+          loader.classList.add('is-hidden');
+          loader.setAttribute('aria-hidden', 'true');
+          window.setTimeout(unlockScroll, FADE_OUT_MS);
+        }
+
+        function hideAfterLoad() {
+          if (dismissed) return;
+          var remaining = Math.max(0, MAX_HIDE_START_MS - (performance.now() - startTime));
+          loadTimer = window.setTimeout(hideLoader, Math.min(HIDE_AFTER_LOAD_MS, remaining));
+        }
+
+        if (!loader) {
+          unlockScroll();
+          return;
+        }
+
+        safetyTimer = window.setTimeout(hideLoader, MAX_HIDE_START_MS);
+        if (document.readyState === 'complete') {
+          hideAfterLoad();
+        } else {
+          window.addEventListener('load', hideAfterLoad, { once: true });
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -44,6 +44,12 @@ const memorySession: {
   mockPassword: null
 };
 
+function createMockSessionToken(): string {
+  return memorySession.role === 'partner'
+    ? 'mock-session-token-partner'
+    : 'mock-session-token';
+}
+
 export function getSavedRole(): UserRole {
   return memorySession.role;
 }
@@ -54,6 +60,10 @@ export function setSavedRole(role: UserRole): void {
 
 export function getSavedMobile(): string {
   return memorySession.mobile;
+}
+
+export function getSavedToken(): string | null {
+  return memorySession.token;
 }
 
 export function setSavedMobile(mobile: string): void {
@@ -86,7 +96,7 @@ export async function mockVerifyOtp(req: VerifyOtpRequest): Promise<VerifyOtpRes
   const existing = findAccount(req.mobile);
   createAccountIfMissing(req.mobile, getSavedRole());
   setSavedMobile(req.mobile);
-  memorySession.token = 'mock-session-token';
+  memorySession.token = createMockSessionToken();
   return { ok: true, token: memorySession.token, isNewUser: !existing };
 }
 
@@ -119,7 +129,7 @@ export async function mockLoginWithPassword(req: LoginRequest): Promise<LoginRes
   }
   setSavedMobile(account.mobile);
   setSavedRole(account.role);
-  memorySession.token = 'mock-session-token';
+  memorySession.token = createMockSessionToken();
   return { ok: true, token: memorySession.token, role: account.role };
 }
 

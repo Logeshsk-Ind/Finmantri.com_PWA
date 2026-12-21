@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { getSavedMobile } from '../../api/auth';
-import { getCustomerProfileState, mockSaveCustomerBasicProfile } from '../../api/customer';
+import { fetchCustomerProfile, getCustomerProfileState, saveCustomerBasicProfile } from '../../api/customer';
 import {
   validateAlternateMobile,
   validateEmail,
@@ -23,6 +23,21 @@ export function CustomerBasicProfile() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchCustomerProfile().then((profile) => {
+      if (!active) return;
+      setFullName(profile.basic.fullName);
+      setEmail(profile.basic.email);
+      setMobile(profile.basic.mobile || getSavedMobile());
+      setAlternateMobile(profile.basic.alternateMobile);
+    }).catch((error: unknown) => {
+      if (active) setLoadError(error instanceof Error ? error.message : 'Unable to load your profile.');
+    });
+    return () => { active = false; };
+  }, []);
 
   const errors = {
     fullName: validateFullName(fullName),
@@ -43,14 +58,16 @@ export function CustomerBasicProfile() {
     setSubmitting(true);
     setSavedMessage(null);
     try {
-      // TODO: backend (Member 1) must run the same validation before saving.
-      const res = await mockSaveCustomerBasicProfile({
+      const res = await saveCustomerBasicProfile({
         fullName: fullName.trim(),
         email: email.trim(),
         mobile: mobile.trim(),
         alternateMobile: alternateMobile.trim()
       });
+      setLoadError(null);
       setSavedMessage(res.message);
+    } catch (error) {
+      setSavedMessage(error instanceof Error ? error.message : 'Unable to save profile changes.');
     } finally {
       setSubmitting(false);
     }
@@ -66,9 +83,12 @@ export function CustomerBasicProfile() {
           </p>
 
           {savedMessage ? (
-            <div className="profile-status-banner" role="status">
+            <div className="profile-status-banner" role={loadError ? 'alert' : 'status'}>
               {t(savedMessage)}
             </div>
+          ) : null}
+          {loadError && !savedMessage ? (
+            <div className="profile-status-banner" role="alert">{t(loadError)}</div>
           ) : null}
 
           <section className="surface-card">

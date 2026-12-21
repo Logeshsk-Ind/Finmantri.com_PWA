@@ -1,0 +1,8 @@
+{
+  "sets": {
+    "three_status": ["On Going", "Completed", "Rejected"],
+    "four_stage": ["In progress", "Action required", "Success / Paid", "Rejected"]
+  },
+  "ownerDecisionRequired": true,
+  "note": "The owner must select one status set before lead status transitions are enabled."
+}

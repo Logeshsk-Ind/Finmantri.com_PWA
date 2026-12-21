@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
 import { BottomNav, PARTNER_NAV } from '../../components/BottomNav';
 import { LanguageToggle } from '../../components/LanguageToggle';
 import { useI18n } from '../../i18n/I18nContext';
+import { fetchPartnerAvatar, fetchPartnerProfile, getPartnerProfileState } from '../../api/partner';
 import finmantriLogo from '../../assets/auth/finmantri-logo.png';
 import avatarBlue from '../../assets/partner/avatar-blue.svg';
 import shareWhite from '../../assets/partner/share-white.svg';
@@ -23,8 +25,28 @@ import toolQr from '../../assets/partner/tool-qr.svg';
 /** P1: Partner Home (Figma 92:625) */
 export function PartnerHome() {
   const { t } = useI18n();
+  const [profile, setProfile] = useState(getPartnerProfileState());
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetchPartnerProfile().then(async (loadedProfile) => {
+      if (active) setProfile(loadedProfile);
+      if (loadedProfile.avatarAvailable) {
+        const url = await fetchPartnerAvatar();
+        if (active) setAvatarUrl(url);
+        else URL.revokeObjectURL(url);
+      }
+    }).catch(() => {
+      if (active) setProfile(getPartnerProfileState());
+    });
+    return () => { active = false; };
+  }, []);
+  useEffect(() => () => {
+    if (avatarUrl) URL.revokeObjectURL(avatarUrl);
+  }, [avatarUrl]);
+
   async function handleShare() {
-    const text = 'Ravi Kumar — FinPartner (FIN000001)';
+    const text = `${profile.basic.fullName || t('Partner')} — FinPartner (FIN000001)`;
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Finmantri Partner', text });
@@ -51,11 +73,18 @@ export function PartnerHome() {
             <div className="partner-profile-card__top">
               <div className="partner-profile-card__identity">
                 <div className="partner-avatar-white">
-                  <img src={avatarBlue} alt="" className="icon-28" width={28} height={28} />
+                  <img
+                    src={avatarUrl || avatarBlue}
+                    alt=""
+                    className="icon-28"
+                    width={28}
+                    height={28}
+                    style={{ objectFit: 'cover', borderRadius: '50%' }}
+                  />
                 </div>
                 <div>
                   <h1 className="choice-card__title" style={{ color: 'var(--color-white)', fontSize: 'var(--text-lg)' }}>
-                    Ravi Kumar
+                    {profile.basic.fullName || t('Partner')}
                   </h1>
                   <p className="mono-meta mono-meta--on-blue" style={{ margin: 0 }}>FIN000001</p>
                 </div>
@@ -68,15 +97,17 @@ export function PartnerHome() {
             <div className="partner-meta-list">
               <div className="partner-meta-row">
                 <img src={mailWhite} alt="" className="icon-16" width={16} height={16} />
-                <span>ravi.k@finmantri.com</span>
+                <span>{profile.basic.email || t('Email not provided')}</span>
               </div>
               <div className="partner-meta-row">
                 <img src={phoneWhite} alt="" className="icon-16" width={16} height={16} />
-                <span>+91 98xxxx xxxx</span>
+                <span>{profile.basic.mobile ? `+91 ${profile.basic.mobile}` : t('Mobile number not provided')}</span>
               </div>
               <div className="partner-meta-row">
                 <img src={pinWhite} alt="" className="icon-16" width={16} height={16} />
-                <span>Chennai, 600001</span>
+                <span>
+                  {[profile.address.city, profile.address.pincode].filter(Boolean).join(', ') || t('Address not provided')}
+                </span>
               </div>
             </div>
 

@@ -1,0 +1,302 @@
+openapi: 3.1.0
+info:
+  title: Finmantri Member 2 Business API
+  version: 0.1.0
+  description: >
+    Business endpoints only. Authentication/session ownership is provided by Member 1.
+    Lead status values require owner selection; commission, TDS, payout provider and
+    referral reward policies remain unconfirmed.
+servers:
+  - url: /
+paths:
+  /api/v1/products/categories:
+    get:
+      summary: List active product categories
+      responses:
+        '200':
+          description: Categories
+  /api/v1/products/products:
+    get:
+      summary: List active products
+      parameters:
+        - in: query
+          name: categoryId
+          schema: { type: string }
+      responses:
+        '200':
+          description: Products
+  /api/v1/products/lead-types:
+    get:
+      summary: List data-driven lead types
+      parameters:
+        - in: query
+          name: categoryId
+          schema: { type: string }
+      responses:
+        '200':
+          description: Lead types
+  /api/v1/customer/loan-requests:
+    post:
+      summary: Create a consented customer loan lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeadRequest' }
+      responses:
+        '201':
+          description: Lead created
+        '503':
+          description: Lead status set awaits owner selection
+  /api/v1/customer/insurance-requests:
+    post:
+      summary: Create a consented customer insurance lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeadRequest' }
+      responses:
+        '201':
+          description: Lead created
+  /api/v1/customer/leads:
+    get:
+      summary: List the authenticated customer's leads
+      responses:
+        '200':
+          description: Customer-owned leads
+  /api/v1/customer/referrals:
+    get:
+      summary: List the authenticated customer's partner referrals
+      responses:
+        '200':
+          description: Referral records
+    post:
+      summary: Record a consented referral using a partner tracking code
+      responses:
+        '200':
+          description: Referral recorded or deduplicated
+  /api/v1/partner/manual-leads:
+    post:
+      summary: Create a partner-owned manual lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeadRequest' }
+      responses:
+        '201':
+          description: Lead created
+  /api/v1/partner/callbacks:
+    post:
+      summary: Create a partner callback lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LeadRequest' }
+      responses:
+        '201':
+          description: Lead created
+  /api/v1/partner/leads:
+    get:
+      summary: List the authenticated partner's leads
+      parameters:
+        - { in: query, name: page, schema: { type: integer, minimum: 1 } }
+        - { in: query, name: pageSize, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { in: query, name: from, schema: { type: string, format: date } }
+        - { in: query, name: to, schema: { type: string, format: date } }
+        - { in: query, name: status, schema: { type: string } }
+        - { in: query, name: categoryId, schema: { type: string } }
+      responses:
+        '200':
+          description: Paginated partner-owned leads
+  /api/v1/partner/dashboard:
+    get:
+      summary: Partner lead counts by status and product category
+      responses:
+        '200':
+          description: Dashboard counts
+  /api/v1/partner/leads/{id}/status-history:
+    get:
+      summary: Read status history for a partner-owned lead
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Status history
+        '404':
+          description: Lead is not owned by this partner
+  /api/v1/partner/tracking-code:
+    get:
+      summary: Get the partner's opaque share code and link
+      responses:
+        '200':
+          description: Tracking code and /p/{code} share link
+  /p/{code}:
+    get:
+      summary: Resolve a partner tracking code
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resolved partner reference
+        '404':
+          description: Unknown tracking code
+  /api/v1/products/schemes/current:
+    get:
+      summary: List schemes current on the requested UTC calendar date
+      parameters:
+        - in: query
+          name: date
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Current schemes
+  /api/v1/products/content/{slug}:
+    get:
+      summary: Read a CMS content page
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Content, including content-pending status
+  /api/v1/partner/wallet:
+    get:
+      summary: Read partner wallet balances and ledger entries
+      responses:
+        '200':
+          description: Integer-paise wallet data
+  /api/v1/training/webinars:
+    get:
+      summary: List upcoming published webinars
+      responses:
+        '200':
+          description: Upcoming webinars
+  /api/v1/calculators/emi:
+    post:
+      summary: Calculate EMI using integer paise and annual rate basis points
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [principal, annualRateBps, tenureMonths]
+              properties:
+                principal: { type: string, pattern: '^\d+(\.\d{1,2})?$' }
+                annualRateBps: { type: integer, minimum: 0 }
+                tenureMonths: { type: integer, minimum: 1, maximum: 600 }
+      responses:
+        '200':
+          description: Truncated INR amounts with two decimal places
+  /api/v1/partner/withdrawals:
+    post:
+      summary: Request a wallet withdrawal
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { type: string, pattern: '^\d+(\.\d{1,2})?$' }
+      responses:
+        '201':
+          description: Withdrawal request in the placeholder payout flow
+  /api/v1/admin/lead-status-options:
+    get:
+      summary: Read proposed lead status sets and current selection
+      responses:
+        '200':
+          description: Two owner decision proposals; selection may be null
+  /api/v1/admin/lead-status-set:
+    put:
+      summary: Select the owner-approved lead status proposal
+      responses:
+        '200':
+          description: Active status values
+  /api/v1/admin/leads/{id}/status:
+    patch:
+      summary: Change a lead status and record history
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string }
+      responses:
+        '200':
+          description: Updated lead
+  /api/v1/admin/content/{slug}:
+    put:
+      summary: Create or update CMS content without a release
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Updated content page
+  /api/v1/admin/schemes:
+    post:
+      summary: Create a dated monthly scheme with source attribution
+      responses:
+        '201':
+          description: Scheme created
+  /api/v1/admin/webinars:
+    post:
+      summary: Create a webinar for upcoming-only listing
+      responses:
+        '201':
+          description: Webinar created
+  /api/v1/admin/withdrawals/{id}/approve:
+    post:
+      summary: Approve a withdrawal without invoking a payout provider
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Approved; payout remains a manual placeholder
+components:
+  schemas:
+    LeadRequest:
+      type: object
+      required: [categoryId, leadTypeId, customerName, mobile, pincode, consent]
+      properties:
+        categoryId: { type: string }
+        leadTypeId: { type: string }
+        amount: { type: string, pattern: '^\d+(\.\d{1,2})?$' }
+        customerName: { type: string }
+        mobile: { type: string }
+        email: { type: string, format: email }
+        pincode: { type: string, pattern: '^\d{6}$' }
+        consent: { type: boolean, const: true }
+        referralTag: { type: string }

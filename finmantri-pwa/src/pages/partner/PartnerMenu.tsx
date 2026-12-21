@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { BottomNav, PARTNER_NAV } from '../../components/BottomNav';
 import { mockLogout } from '../../api/auth';
+import { fetchPartnerProfile, getPartnerProfileState } from '../../api/partner';
 import { useI18n } from '../../i18n/I18nContext';
 import menuAvatar from '../../assets/partner/menu-avatar.svg';
 import menuChecklist from '../../assets/partner/menu-checklist.svg';
@@ -30,6 +32,17 @@ const MENU_ITEMS = [
 export function PartnerMenu() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const [profile, setProfile] = useState(getPartnerProfileState());
+
+  useEffect(() => {
+    let active = true;
+    fetchPartnerProfile().then((loadedProfile) => {
+      if (active) setProfile(loadedProfile);
+    }).catch(() => {
+      if (active) setProfile(getPartnerProfileState());
+    });
+    return () => { active = false; };
+  }, []);
 
   async function handleLogout() {
     // TODO: call the logout API (Member 1).
@@ -45,7 +58,7 @@ export function PartnerMenu() {
         </div>
         <div>
           <h1 className="choice-card__title" style={{ color: 'var(--color-white)', fontSize: 'var(--text-lg)' }}>
-            Ravi Kumar
+            {profile.basic.fullName || t('Partner')}
           </h1>
           <p className="mono-meta mono-meta--on-blue" style={{ margin: 0 }}>FIN000001</p>
         </div>

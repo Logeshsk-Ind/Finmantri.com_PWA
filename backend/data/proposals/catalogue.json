@@ -1,0 +1,13 @@
+{
+  "categories": [
+    { "id": "loan", "label": "Loan" },
+    { "id": "insurance", "label": "Insurance" }
+  ],
+  "products": [],
+  "leadTypes": [
+    { "id": "loan-request", "categoryId": "loan", "slug": "loan-request", "label": "Loan request" },
+    { "id": "insurance-request", "categoryId": "insurance", "slug": "insurance-request", "label": "Insurance request" },
+    { "id": "partner-manual", "categoryId": "loan", "slug": "partner-manual", "label": "Partner manual lead" },
+    { "id": "partner-callback", "categoryId": "loan", "slug": "partner-callback", "label": "Partner callback" }
+  ]
+}

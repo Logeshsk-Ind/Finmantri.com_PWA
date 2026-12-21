@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PhoneFrame } from '../../components/PhoneFrame';
 import { TopBar } from '../../components/TopBar';
-import { mockSaveAddress } from '../../api/partner';
+import { fetchPartnerProfile, getPartnerProfileState, savePartnerAddress } from '../../api/partner';
 import { useI18n } from '../../i18n/I18nContext';
 import {
   STATE_DISTRICTS,
@@ -18,13 +18,31 @@ import secAddress from '../../assets/partner/sec-address.svg';
 export function CommunicationAddress() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [line1, setLine1] = useState('');
-  const [area, setArea] = useState('');
-  const [state, setState] = useState('');
-  const [district, setDistrict] = useState('');
-  const [pincode, setPincode] = useState('');
+  const initial = getPartnerProfileState().address;
+  const [line1, setLine1] = useState(initial.line1);
+  const [area, setArea] = useState(initial.area);
+  const [state, setState] = useState(initial.state);
+  const [district, setDistrict] = useState(initial.city);
+  const [pincode, setPincode] = useState(initial.pincode);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchPartnerProfile().then((profile) => {
+      if (!active) return;
+      setLine1(profile.address.line1);
+      setArea(profile.address.area);
+      setState(profile.address.state);
+      setDistrict(profile.address.city);
+      setPincode(profile.address.pincode);
+    }).catch((error: unknown) => {
+      if (active) setLoadError(error instanceof Error ? error.message : 'Unable to load your profile.');
+    });
+    return () => { active = false; };
+  }, []);
 
   const districts = state ? STATE_DISTRICTS[state] ?? [] : [];
 
@@ -47,8 +65,7 @@ export function CommunicationAddress() {
     if (!isValid || submitting) return;
     setSubmitting(true);
     try {
-      // TODO: backend (Member 1) must run the same validation before saving.
-      await mockSaveAddress({
+      await savePartnerAddress({
         line1: line1.trim(),
         area: area.trim(),
         city: district,
@@ -56,6 +73,8 @@ export function CommunicationAddress() {
         pincode
       });
       navigate('/partner/profile');
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to save profile changes.');
     } finally {
       setSubmitting(false);
     }
@@ -66,6 +85,8 @@ export function CommunicationAddress() {
       <TopBar title="Communication address" />
       <form className="phone-body screen-surface" onSubmit={handleSubmit} noValidate>
         <div className="screen-stack">
+          {loadError ? <div className="profile-status-banner" role="alert">{t(loadError)}</div> : null}
+          {saveError ? <div className="profile-status-banner" role="alert">{t(saveError)}</div> : null}
           <p className="proposal-note">
             {t('Details you enter are checked by your Relationship Manager before they are marked verified.')}
           </p>

@@ -3,10 +3,11 @@
  * DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
  */
 import { formatInr } from '../utils/calculators';
+import { getSavedToken } from './auth';
+import { API_BASE_URL } from './baseUrl';
 
 // TODO: replace with authenticated partner record from Member 1 API.
 export const MOCK_PARTNER_PROFILE = {
-  name: 'Ravi Kumar',
   code: 'FIN000001',
   referralLink: 'https://finmantri.com/r/FIN000001',
   websiteUrl: 'https://finmantri.com/p/FIN000001'
@@ -93,14 +94,91 @@ export async function mockRequestCallback(_payload: CallbackPayload): Promise<{ 
 export type BasicProfilePayload = {
   fullName: string;
   email: string;
+  mobile: string;
   alternateMobile: string;
   occupation: string;
   experienceYears: string;
 };
 
-// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
-export async function mockSaveBasicProfile(_payload: BasicProfilePayload): Promise<{ ok: true }> {
-  // TODO: call PUT /partner/profile/basic (Member 1 API). Backend must run the same validation rules before saving.
+export type PartnerProfileStatus = 'VERIFIED' | 'ACTION REQUIRED' | 'PENDING VERIFICATION';
+
+export type PartnerProfileState = {
+  basic: BasicProfilePayload & { status: PartnerProfileStatus; reason: string };
+  address: AddressPayload & { status: PartnerProfileStatus; reason: string };
+  avatarAvailable: boolean;
+  updatedAt: string | null;
+};
+
+const emptyPartnerProfile: PartnerProfileState = {
+  basic: {
+    fullName: '',
+    email: '',
+    mobile: '',
+    alternateMobile: '',
+    occupation: '',
+    experienceYears: '',
+    status: 'ACTION REQUIRED',
+    reason: 'Add your basic profile information'
+  },
+  address: {
+    line1: '',
+    area: '',
+    city: '',
+    state: '',
+    pincode: '',
+    status: 'ACTION REQUIRED',
+    reason: 'Add your pincode'
+  },
+  avatarAvailable: false,
+  updatedAt: null
+};
+
+let partnerProfileMemory: PartnerProfileState = {
+  ...emptyPartnerProfile,
+  basic: { ...emptyPartnerProfile.basic },
+  address: { ...emptyPartnerProfile.address }
+};
+
+export function getPartnerProfileState(): PartnerProfileState {
+  return {
+    basic: { ...partnerProfileMemory.basic },
+    address: { ...partnerProfileMemory.address },
+    avatarAvailable: partnerProfileMemory.avatarAvailable,
+    updatedAt: partnerProfileMemory.updatedAt
+  };
+}
+
+async function partnerProfileRequest(path: string, init?: RequestInit): Promise<PartnerProfileState> {
+  const token = getSavedToken();
+  const response = await fetch(`${API_BASE_URL}/partner/profile${path}`, {
+    ...init,
+    headers: {
+      ...(init?.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    }
+  });
+  const result = await response.json() as {
+    data?: PartnerProfileState;
+    error?: { message?: string };
+  };
+  if (!response.ok) {
+    throw new Error(result.error?.message || 'Unable to save partner profile changes.');
+  }
+  if (!result.data) throw new Error('The partner profile service returned an invalid response.');
+  partnerProfileMemory = result.data;
+  return getPartnerProfileState();
+}
+
+export async function fetchPartnerProfile(): Promise<PartnerProfileState> {
+  return partnerProfileRequest('');
+}
+
+export async function savePartnerBasicProfile(payload: BasicProfilePayload): Promise<{ ok: true }> {
+  await partnerProfileRequest('/basic', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
   return { ok: true };
 }
 
@@ -113,22 +191,33 @@ export type AddressPayload = {
 };
 
 // DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
-export async function mockSaveAddress(_payload: AddressPayload): Promise<{ ok: true }> {
-  // TODO: call PUT /partner/profile/address (Member 1 API). Backend must run the same validation rules before saving.
+export async function savePartnerAddress(payload: AddressPayload): Promise<{ ok: true }> {
+  await partnerProfileRequest('/address', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
   return { ok: true };
 }
 
-export type KycUploadPayload = {
-  aadhaarFrontName: string;
-  aadhaarBackName: string;
-  panCardName: string;
-};
+export async function uploadPartnerAvatar(file: File): Promise<void> {
+  if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    throw new Error('Choose a JPEG or PNG image that is 2 MB or smaller.');
+  }
+  await partnerProfileRequest('/avatar', {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type },
+    body: file
+  });
+}
 
-// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
-export async function mockUploadKyc(_payload: KycUploadPayload): Promise<{ ok: true }> {
-  // Real upload needs a secure design. Do not persist.
-  // TODO: call POST /partner/profile/kyc (Member 1 API — multipart upload). Backend must run the same validation rules before saving.
-  return { ok: true };
+export async function fetchPartnerAvatar(): Promise<string> {
+  const token = getSavedToken();
+  const response = await fetch(`${API_BASE_URL}/partner/profile/avatar`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {}
+  });
+  if (!response.ok) throw new Error('Unable to load your profile image.');
+  return URL.createObjectURL(await response.blob());
 }
 
 export type BankDetailsPayload = {

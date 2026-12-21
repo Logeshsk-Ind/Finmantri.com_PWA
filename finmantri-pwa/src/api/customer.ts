@@ -3,6 +3,8 @@
  * DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
  */
 import { formatInr } from '../utils/calculators';
+import { getSavedToken } from './auth';
+import { API_BASE_URL } from './baseUrl';
 
 export type RequestCategory = 'loan' | 'insurance' | 'account';
 // Status set choice B (DECISIONS_LOG Q3) — kept in code only, plus saving account submission status.
@@ -142,18 +144,21 @@ export type CustomerAddressData = {
   reason: string;
 };
 
-// In-memory state only (do not persist in sessionStorage/localStorage).
-const customerProfileMemory: {
+export type CustomerProfileState = {
   basic: CustomerBasicProfileData;
   address: CustomerAddressData;
-} = {
+  avatarAvailable: boolean;
+  updatedAt: string | null;
+};
+
+const emptyCustomerProfile: CustomerProfileState = {
   basic: {
-    fullName: 'Ravi Kumar',
-    email: 'ravi.k@finmantri.com',
+    fullName: '',
+    email: '',
     mobile: '',
     alternateMobile: '',
-    status: 'VERIFIED',
-    reason: ''
+    status: 'ACTION REQUIRED',
+    reason: 'Add your basic profile information'
   },
   address: {
     line1: '',
@@ -163,47 +168,100 @@ const customerProfileMemory: {
     pincode: '',
     status: 'ACTION REQUIRED',
     reason: 'Add your pincode'
-  }
+  },
+  avatarAvailable: false,
+  updatedAt: null
+};
+
+let customerProfileMemory: CustomerProfileState = {
+  ...emptyCustomerProfile,
+  basic: { ...emptyCustomerProfile.basic },
+  address: { ...emptyCustomerProfile.address }
 };
 
 export function getCustomerProfileState() {
   return {
     basic: { ...customerProfileMemory.basic },
-    address: { ...customerProfileMemory.address }
+    address: { ...customerProfileMemory.address },
+    avatarAvailable: customerProfileMemory.avatarAvailable,
+    updatedAt: customerProfileMemory.updatedAt
   };
 }
 
-// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
-export async function mockSaveCustomerBasicProfile(payload: {
+type CustomerProfileResponse = CustomerProfileState;
+
+async function profileRequest(path: string, init?: RequestInit): Promise<CustomerProfileResponse> {
+  const token = getSavedToken();
+  const response = await fetch(`${API_BASE_URL}/customer/profile${path}`, {
+    ...init,
+    headers: {
+      ...(init?.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    }
+  });
+  const result = await response.json() as {
+    data?: CustomerProfileResponse;
+    error?: { message?: string };
+  };
+  if (!response.ok) {
+    throw new Error(result.error?.message || 'Unable to save profile changes.');
+  }
+  if (!result.data) throw new Error('The profile service returned an invalid response.');
+  customerProfileMemory = result.data;
+  return getCustomerProfileState();
+}
+
+export async function fetchCustomerProfile(): Promise<CustomerProfileState> {
+  return profileRequest('');
+}
+
+export async function saveCustomerBasicProfile(payload: {
   fullName: string;
   email: string;
   mobile: string;
   alternateMobile: string;
 }): Promise<{ ok: true; message: string }> {
-  // TODO: call PUT /customer/profile/basic (Member 1 API). Backend must run the same validation rules before saving.
-  customerProfileMemory.basic = {
-    ...payload,
-    status: 'PENDING VERIFICATION',
-    reason: 'Sent for verification by your Relationship Manager.'
-  };
+  await profileRequest('/basic', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
   return { ok: true, message: 'Sent for verification by your Relationship Manager.' };
 }
 
-// DRAFT. Shape to be confirmed by the contract from Member 1 / Member 2.
-export async function mockSaveCustomerAddress(payload: {
+export async function saveCustomerAddress(payload: {
   line1: string;
   area: string;
   city: string;
   state: string;
   pincode: string;
 }): Promise<{ ok: true; message: string }> {
-  // TODO: call PUT /customer/profile/address (Member 1 API). Backend must run the same validation rules before saving.
-  customerProfileMemory.address = {
-    ...payload,
-    status: 'PENDING VERIFICATION',
-    reason: 'Sent for verification by your Relationship Manager.'
-  };
+  await profileRequest('/address', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
   return { ok: true, message: 'Sent for verification by your Relationship Manager.' };
+}
+
+export async function uploadCustomerAvatar(file: File): Promise<void> {
+  if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    throw new Error('Choose a JPEG or PNG image that is 2 MB or smaller.');
+  }
+  await profileRequest('/avatar', {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type },
+    body: file
+  });
+}
+
+export async function fetchCustomerAvatar(): Promise<string> {
+  const token = getSavedToken();
+  const response = await fetch(`${API_BASE_URL}/customer/profile/avatar`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {}
+  });
+  if (!response.ok) throw new Error('Unable to load your profile image.');
+  return URL.createObjectURL(await response.blob());
 }
 
 export type SavingAccountApplicationPayload = {
